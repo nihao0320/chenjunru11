@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陈俊茹 · 个人主页</title>
+<meta name="description" content="陈俊茹 — 湛江科技学院计算机科学与技术专业在读，C 语言 / 数据结构 / 前端实践，数据结构结课设计《汉诺塔游戏》。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Condensed:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ==================== 设计变量 ==================== */
+:root{
+  --bg:#fff8f4; --text:#2d1445; --text2:#5e3a73; --muted:#8e719f;
+  --accent:#ea580c; --accent2:#8b5cf6; --amber:#f59e0b;
+  --border:rgba(234,88,12,.20);
+  --glass:rgba(255,255,255,.52);
+  --font-serif:"Space Grotesk","Noto Sans SC",sans-serif;
+  --font-sans:"Inter","Noto Sans SC",sans-serif;
+  --font-mono:"Roboto Condensed","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans); color:var(--text); background:var(--bg);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+a{color:inherit}
+::selection{background:rgba(234,88,12,.18)}
+
+/* ==================== 背景：柔和极光 ==================== */
+.bg-layer{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.bg-layer .aura{
+  position:absolute; inset:-25%;
+  background:
+    radial-gradient(40% 38% at 14% 8%, #ff9ecb 0%, transparent 64%),
+    radial-gradient(44% 40% at 76% 4%, #ffc38e 0%, transparent 62%),
+    radial-gradient(40% 38% at 98% 40%, #b9c4ff 0%, transparent 64%),
+    radial-gradient(42% 40% at 30% 62%, #b6f2dc 0%, transparent 64%),
+    radial-gradient(44% 40% at 74% 92%, #ffe07f 0%, transparent 62%),
+    linear-gradient(118deg,#ffd7e9 0%,#fff0d8 30%,#e2eaff 62%,#dbfff2 100%);
+  filter:blur(26px) saturate(2.35); opacity:.9; transform:scale(1.04);
+}
+.bg-layer .fade{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(255,248,244,0) 0%,rgba(255,248,244,.04) 48%,rgba(255,248,244,.20) 84%,rgba(255,248,244,.40) 100%);
+}
+
+/* ==================== 滚动导航条 ==================== */
+.navbar-wrap{position:sticky; top:0; z-index:60; height:0; display:flex; justify-content:center; pointer-events:none}
+.navbar{
+  margin-top:14px; width:fit-content;
+  display:flex; align-items:center; gap:2px; padding:6px 8px; border-radius:999px;
+  background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 10px 30px rgba(45,20,69,.10);
+  opacity:0; pointer-events:none; transition:opacity .4s ease, transform .4s ease; transform:translateY(-8px);
+}
+.navbar.on{opacity:1; pointer-events:auto; transform:none}
+.navbar a{pointer-events:auto}
+.navbar .brand{font-family:var(--font-serif); font-weight:700; font-size:.82rem; letter-spacing:.10em; color:var(--accent); padding:0 10px; white-space:nowrap}
+.navbar a{
+  font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--text2); text-decoration:none; padding:7px 11px; border-radius:999px; transition:.25s; white-space:nowrap;
+}
+.navbar a:hover{color:var(--accent); background:rgba(234,88,12,.08)}
+
+/* ==================== 首页轮播（滚动切换） ==================== */
+.deck{position:relative; height:calc(100vh * 6.4); z-index:10}
+.deck-stage{position:sticky; top:0; height:100vh; display:flex; align-items:center; justify-content:center; padding:clamp(10px,2vw,30px); overflow:hidden; perspective:1500px}
+.slide{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:clamp(10px,2vw,30px);
+  opacity:0; visibility:hidden; pointer-events:none; transition:opacity .22s ease, visibility .22s ease;
+}
+.slide.on{visibility:visible; opacity:1; pointer-events:auto}
+
+.panel{
+  width:100%; max-width:1500px; min-height:min(66vh,660px);
+  border-radius:2rem; padding:clamp(20px,3vw,44px);
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));
+  border:1px solid rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(16px) saturate(160%); backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:0 22px 60px rgba(45,20,69,.09), inset 0 1px 0 rgba(255,255,255,.6);
+  display:grid; grid-template-columns:minmax(0,1fr) 376px; gap:clamp(16px,3vw,56px); align-items:center;
+  position:relative; overflow:hidden; transition:opacity .22s ease;
+}
+/* 左栏 */
+.hero-left{display:flex; flex-direction:column; height:100%; min-width:0; padding-block:6px}
+.meta{display:flex; align-items:center; flex-wrap:wrap; gap:.15rem .55rem; font-family:var(--font-mono); font-size:.82rem; letter-spacing:.06em; color:var(--muted)}
+.meta .time{color:var(--acc); font-weight:700}
+.meta .dot{color:rgba(142,113,159,.5)}
+.hero-h{
+  font-family:var(--font-serif); font-weight:500; color:var(--text2);
+  font-size:clamp(2.1rem,5.4vw,4.5rem); line-height:1.08; letter-spacing:-.02em;
+  display:flex; flex-wrap:wrap; gap:0 .55rem; margin:clamp(1rem,2.6vw,2rem) 0 clamp(1.6rem,4vw,3.4rem);
+}
+.hero-h .n{color:var(--acc); font-style:italic; font-weight:700; transition:color .55s ease}
+.pill{
+  display:inline-flex; align-items:center; width:fit-content; min-height:2.35rem; padding:0 .7rem;
+  border-radius:.5rem; background:var(--acc); color:#fff; font-family:var(--font-sans);
+  font-size:clamp(.95rem,1.5vw,1.25rem); font-weight:600; letter-spacing:.01em;
+  box-shadow:0 10px 24px rgba(234,88,12,.24); transition:background .55s ease, box-shadow .55s ease;
+}
+.bio{
+  font-family:var(--font-mono); color:var(--text2); max-width:640px;
+  margin-top:clamp(1.2rem,2.6vw,2.6rem); font-size:clamp(.95rem,1.45vw,1.12rem); line-height:1.75;
+}
+.bio b{color:var(--text); font-weight:700}
+.socials{display:flex; gap:.9rem; margin-top:auto; padding-top:clamp(1.4rem,3vw,2.6rem)}
+.soc{
+  width:3.1rem; height:3.1rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(234,88,12,.30); background:rgba(255,255,255,.62); color:var(--text2);
+  text-decoration:none; font-size:1.05rem; transition:.28s ease;
+}
+.soc:hover{border-color:var(--accent); color:var(--accent); transform:translateY(-4px); box-shadow:0 10px 22px rgba(234,88,12,.16)}
+
+/* 切入弹入：标题先出，强调词错半拍跟上，标签/简介/图标依次弹入 */
+@keyframes heroPop{
+  from{opacity:0; transform:translateY(24px) scale(.94); filter:blur(6px)}
+  to{opacity:1; transform:translateY(0) scale(1); filter:blur(0)}
+}
+.slide.on .meta{animation:heroPop .45s cubic-bezier(.22,1.25,.36,1) both}
+.slide.on .hero-h{animation:heroPop .5s cubic-bezier(.22,1.25,.36,1) .05s both}
+.slide.on .hero-h .n{animation:heroPop .55s cubic-bezier(.22,1.25,.36,1) .18s both}
+.slide.on .pill{animation:heroPop .5s cubic-bezier(.22,1.25,.36,1) .28s both}
+.slide.on .bio{animation:heroPop .5s cubic-bezier(.22,1.25,.36,1) .38s both}
+.slide.on .socials{animation:heroPop .5s cubic-bezier(.22,1.25,.36,1) .46s both}
+
+/* 右侧工牌：挂绳从白卡上方探出 */
+.badge-col{position:relative; display:flex; align-items:center; justify-content:center; height:100%; min-height:420px; perspective:1200px}
+.badge-wrap{position:relative; width:min(344px,100%); transform-origin:top center; will-change:opacity,transform}
+@keyframes sway{0%,100%{transform:rotate(-2.1deg)}50%{transform:rotate(1.7deg)}}
+.strap{
+  position:absolute; top:-50vh; height:calc(50vh + 22rem); width:30px; z-index:0;
+  background:var(--acc); background-image:repeating-linear-gradient(90deg,transparent 0 2px,rgba(0,0,0,.08) 2px 4px);
+  box-shadow:inset 0 0 10px rgba(0,0,0,.28), 0 2px 10px rgba(45,20,69,.16); transition:background-color .55s ease;
+}
+.strap.l{left:calc(50% - 28px); transform:rotate(-9deg); transform-origin:100% 100%}
+.strap.r{right:calc(50% - 28px); transform:rotate(9deg); transform-origin:0 100%}
+.clip{position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:4; width:60px; display:flex; flex-direction:column; align-items:center}
+.clip-ring{width:32px; height:14px; border:3px solid #94a3b8; border-bottom:none; border-radius:9px 9px 0 0; background:linear-gradient(180deg,#f1f5f9,#cbd5e1); box-shadow:0 3px 6px rgba(0,0,0,.18)}
+.clip-hook{width:13px; height:24px; border:2px solid #cbd5e1; border-top:none; border-radius:5px; background:linear-gradient(180deg,#eef2f6,#dbe2ea); box-shadow:0 3px 6px rgba(0,0,0,.14)}
+.sleeve{
+  position:relative; z-index:3; display:flex; gap:0; padding:10px; border-radius:16px;
+  background:rgba(255,255,255,.86); border:1px solid rgba(255,255,255,.98); border-top:2px solid #fff;
+  box-shadow:0 30px 58px rgba(45,20,69,.26), 0 3px 10px rgba(45,20,69,.14), inset 0 0 0 1px rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+  transform-origin:top center; animation:sway 5.4s ease-in-out infinite;
+}
+.slide:not(.on) .sleeve{animation:none}
+.sleeve::before{
+  content:""; position:absolute; top:5px; left:12px; right:12px; height:6px; border-radius:3px;
+  background:radial-gradient(8px 3px at 6px 3px, rgba(45,20,69,.18), transparent 70%),
+             radial-gradient(8px 3px at calc(100% - 6px) 3px, rgba(45,20,69,.18), transparent 70%);
+  pointer-events:none;
+}
+.idcard{flex:1; min-width:0; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 6px 16px rgba(15,23,42,.10)}
+.c-head{padding:16px 14px 8px; display:flex; flex-direction:column; gap:3px}
+.c-title{font-family:var(--font-serif); font-size:1.02rem; font-weight:700; letter-spacing:.055em; line-height:1.1; color:#0f172a; text-transform:uppercase}
+.c-date{font-family:var(--font-mono); font-size:.60rem; color:#64748b; letter-spacing:.08em}
+.c-photo{aspect-ratio:1/1.02; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:.35rem; text-align:center; padding:.5rem}
+.c-photo .big{font-family:var(--font-serif); font-weight:700; font-size:1.9rem; letter-spacing:.08em; color:rgba(15,23,42,.82); line-height:1.1}
+.c-photo .mini{font-family:var(--font-mono); font-size:.56rem; letter-spacing:.14em; color:rgba(15,23,42,.55); text-transform:uppercase}
+.c-photo{position:relative; overflow:hidden}
+.c-photo .c-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+.c-photo.has-img::after{content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,rgba(24,12,44,.06),rgba(24,12,44,.46))}
+.c-photo.has-img .big,.c-photo.has-img .mini{position:relative; z-index:2; color:#fff; text-shadow:0 2px 10px rgba(15,23,42,.62)}
+.c-meta--ghost{color:transparent}
+.c-foot{padding:12px 14px 14px; display:flex; flex-direction:column; gap:5px}
+.c-name{font-size:.98rem; font-weight:700; color:#0f172a; line-height:1.2}
+.c-tag{align-self:flex-start; background:var(--acc); color:#fff; font-size:.58rem; font-weight:600; padding:3px 7px; border-radius:4px; transition:background-color .55s ease}
+.c-meta{font-family:var(--font-mono); font-size:.58rem; color:#64748b; letter-spacing:.03em; line-height:1.5}
+.c-side{
+  width:44px; flex:none; background:#16203a; display:flex; flex-direction:column; justify-content:space-evenly;
+  align-items:center; padding:8px 0 9px; gap:2px;
+}
+.c-side a{
+  writing-mode:vertical-rl; text-decoration:none; font-family:var(--font-mono); font-size:.60rem;
+  letter-spacing:.1em; font-weight:600; color:rgba(255,255,255,.5); text-transform:uppercase; transition:.25s; line-height:1;
+}
+.c-side a:hover{color:var(--acc); transform:scale(1.06)}
+
+.deck-hint{
+  position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+  font-family:var(--font-mono); font-size:.66rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--muted); opacity:.72; animation:pulseHint 2.6s ease-in-out infinite;
+}
+@keyframes pulseHint{0%,100%{opacity:.35}50%{opacity:.8}}
+
+/* ==================== 通用区块 ==================== */
+.section{position:relative; z-index:10; padding:clamp(56px,9vh,110px) clamp(18px,4vw,60px)}
+.wrap{max-width:1280px; margin:0 auto}
+.eyebrow{
+  display:flex; align-items:center; gap:.7rem; font-family:var(--font-mono); font-size:.76rem;
+  letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-bottom:.9rem;
+}
+.eyebrow .num{color:var(--accent); font-weight:700}
+.sec-h{
+  font-family:var(--font-serif); font-weight:500; color:var(--text); letter-spacing:-.02em;
+  font-size:clamp(1.9rem,4.4vw,3.4rem); line-height:1.12; margin:0 0 .9rem;
+}
+.sec-h .it{font-style:italic; color:var(--accent); font-weight:700}
+.sec-sub{color:var(--text2); font-size:clamp(.95rem,1.4vw,1.06rem); font-weight:300; max-width:660px; line-height:1.7; margin:0}
+.reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1; transform:none}
+
+/* ==================== Bento：一览 ==================== */
+.bento{display:grid; grid-template-columns:1fr; gap:1rem; margin-top:2.2rem; align-items:start}
+@media (min-width:860px){ .bento{grid-template-columns:1fr 1.5fr; gap:1.25rem} }
+.bcard{
+  position:relative; display:flex; flex-direction:column; gap:.6rem; padding:1.4rem;
+  border-radius:1.15rem; background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.70));
+  border:1px solid rgba(234,88,12,.13);
+  -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 16px 38px rgba(45,20,69,.10), inset 0 1px 0 rgba(255,255,255,.9); overflow:hidden;
+  text-align:left; font-family:inherit; cursor:default; transition:border-color .3s, transform .3s, box-shadow .3s;
+}
+.bcard:hover{border-color:rgba(234,88,12,.35); transform:translateY(-3px); box-shadow:0 20px 44px rgba(45,20,69,.12)}
+button.bcard{cursor:pointer; color:inherit}
+.blabel{font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.30em; font-size:.60rem; color:var(--muted)}
+.btitle{font-family:var(--font-serif); font-size:1.35rem; font-weight:600; color:var(--text); line-height:1.25}
+.bglow{position:absolute; right:-3rem; bottom:-3rem; width:6rem; height:6rem; border-radius:50%; background:rgba(234,88,12,.14); filter:blur(22px); pointer-events:none}
+
+/* 技能条 */
+.bars{display:flex; flex-direction:column; gap:.75rem; margin-top:.6rem}
+.bar-row{display:flex; flex-direction:column; gap:.3rem}
+.bar-top{display:flex; align-items:center; justify-content:space-between}
+.bar-name{font-family:var(--font-mono); font-size:.76rem; color:var(--text)}
+.bar-pct{font-family:var(--font-mono); font-size:.62rem; color:var(--muted)}
+.bar-track{height:.34rem; border-radius:999px; background:rgba(255,255,255,.85); overflow:hidden; box-shadow:inset 0 1px 2px rgba(45,20,69,.08)}
+.bar-fill{height:100%; width:0; border-radius:999px; background:var(--accent); transition:width 1s cubic-bezier(.22,1,.36,1)}
+.bar-fill.v{background:var(--accent2)} .bar-fill.p{background:#db2777} .bar-fill.a{background:var(--amber)} .bar-fill.g{background:#059669}
+
+/* 学业数据 */
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:.9rem; margin-top:.4rem}
+.stat{display:flex; flex-direction:column; gap:.15rem; padding:.85rem 1rem; border-radius:.8rem; background:rgba(255,255,255,.66); border:1px solid rgba(255,255,255,.9)}
+.stat .v{font-family:var(--font-serif); font-size:1.35rem; font-weight:700; color:var(--text); line-height:1.1}
+.stat .v em{font-style:normal; color:var(--accent); font-size:.9rem; font-weight:600}
+.stat .k{font-family:var(--font-mono); font-size:.62rem; letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+
+/* 小行列表 */
+.mrows{display:flex; flex-direction:column; gap:.42rem; margin-top:.2rem}
+.mrow{display:flex; align-items:flex-start; gap:.5rem; font-family:var(--font-mono); font-size:.73rem; color:var(--text2); line-height:1.5}
+.mrow i{flex:none; width:5px; height:5px; border-radius:50%; background:var(--accent); margin-top:.5rem; opacity:.55}
+
+/* 教育 featured */
+.fcard{padding:0; gap:0}
+.fcard .banner{
+  position:relative; height:9rem; padding:1.4rem; display:flex; flex-direction:column; justify-content:flex-end;
+  background:radial-gradient(120% 100% at 12% 8%,rgba(255,255,255,.85),transparent 55%),
+             linear-gradient(135deg,#ffd7b8,#ffb8d6 42%,#c9b6ff 78%,#a9e8ff);
+}
+.fcard .banner .school{font-family:var(--font-serif); font-size:1.15rem; font-weight:700; color:#2d1445; letter-spacing:.02em}
+.fcard .banner .major{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.12em; color:rgba(45,20,69,.62); text-transform:uppercase}
+.fcard .body{padding:1.1rem 1.4rem 1.3rem; display:flex; flex-direction:column; gap:.6rem}
+.fcard .desc{color:var(--text2); font-size:.86rem; line-height:1.6; margin:0}
+.fcard .tags{display:flex; flex-wrap:wrap; gap:.4rem}
+.tg{font-family:var(--font-mono); font-size:.62rem; letter-spacing:.04em; color:var(--accent); background:rgba(234,88,12,.10); border:1px solid rgba(234,88,12,.28); border-radius:999px; padding:.16rem .55rem}
+.more{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+.bcard:hover .more{color:var(--accent)}
+
+/* ==================== 作品（Deployment Portfolio） ==================== */
+.pf-track{position:relative; margin-top:2.4rem}
+.pf-stage{position:sticky; top:0; min-height:100vh; display:grid; align-items:center}
+.proj{display:grid; grid-template-columns:1fr; gap:2rem; align-items:center; position:relative}
+@media (min-width:1024px){
+  .pf-track{height:calc(100vh * 2.6)}
+  .proj{grid-template-columns:1.05fr .95fr; gap:3.6rem; align-items:center; position:absolute; inset:0;
+    opacity:0; transform:translateY(46px) scale(.965); filter:blur(10px); pointer-events:none;
+    transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease}
+  .proj.on{opacity:1; transform:none; filter:blur(0); pointer-events:auto}
+}
+@media (max-width:1023px){
+  .pf-stage{display:flex; flex-direction:column; gap:2.6rem}
+  .proj{position:static; opacity:1; transform:none; filter:none}
+}
+.pinfo{display:flex; flex-direction:column; gap:1rem}
+.peyebrow{display:flex; align-items:center; gap:1rem; font-family:var(--font-mono); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase}
+.peyebrow .idx{color:var(--accent); font-weight:700}
+.peyebrow .cat{color:var(--text2); opacity:.8}
+.ptitle{font-family:var(--font-serif); font-size:clamp(1.5rem,3vw,2.1rem); font-weight:700; letter-spacing:-.01em; margin:0; color:var(--text); line-height:1.15}
+.pdesc{color:var(--text2); font-size:clamp(.95rem,1.3vw,1.05rem); line-height:1.7; margin:0; max-width:600px}
+.console{
+  margin-top:.4rem; padding:1rem 1.1rem 1.1rem; border-radius:.7rem;
+  background:rgba(255,255,255,.82); border:1px solid rgba(234,88,12,.22);
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 16px 40px rgba(45,20,69,.08); display:flex; flex-direction:column; gap:.7rem;
+}
+.console .top{display:flex; align-items:center; justify-content:space-between; padding-bottom:.6rem; border-bottom:1px dashed rgba(142,113,159,.32)}
+.status{display:flex; align-items:center; gap:.5rem; font-family:var(--font-mono); font-size:.64rem; letter-spacing:.14em; color:var(--text); text-transform:uppercase}
+.status .dot{width:7px; height:7px; border-radius:50%; background:#10b981; box-shadow:0 0 10px #10b981}
+.vtag{font-family:var(--font-mono); font-size:.64rem; color:var(--muted); background:rgba(142,113,159,.14); border-radius:3px; padding:.16rem .5rem}
+.cmdrow{display:flex; align-items:center; gap:.7rem; background:#2d1445; border:1px solid rgba(255,255,255,.1); border-radius:5px; padding:.7rem .9rem}
+.cmdrow .pro{font-family:var(--font-mono); color:var(--accent); font-weight:700; user-select:none}
+.cmdrow .cmd{font-family:var(--font-mono); color:#f8fafc; font-size:.8rem; flex:1; white-space:nowrap; overflow-x:auto}
+.copy{flex:none; cursor:pointer; border:1px solid rgba(234,88,12,.35); background:rgba(255,255,255,.94); color:var(--text); border-radius:4px; padding:.32rem .6rem; font-family:var(--font-mono); font-size:.66rem; transition:.2s}
+.copy:hover{background:#fff8f4; transform:scale(1.04)}
+.cfoot{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem}
+.telemetry{display:flex; gap:1.1rem; font-family:var(--font-mono); font-size:.72rem; color:var(--text2); font-weight:700}
+.cta{
+  display:inline-flex; align-items:center; gap:.4rem; background:var(--accent); color:#fff; text-decoration:none;
+  font-weight:700; font-size:.8rem; padding:.62rem 1.1rem; border-radius:4px; border:none; cursor:pointer; font-family:inherit;
+  transition:.25s; box-shadow:0 10px 24px rgba(234,88,12,.26)
+}
+.cta:hover{background:#2d1445; transform:translateY(-2px); box-shadow:0 12px 26px rgba(45,20,69,.28)}
+.cta.ghost{background:transparent; color:var(--text); border:1px solid rgba(234,88,12,.34); box-shadow:none}
+.cta.ghost:hover{background:rgba(234,88,12,.08); color:var(--accent); transform:translateY(-2px)}
+
+/* Mac 窗口预览 */
+.mac{border-radius:.6rem; background:#2d1445; overflow:hidden; box-shadow:0 26px 60px rgba(45,20,69,.22); border:1px solid rgba(234,88,12,.20)}
+.mac .bar{display:flex; align-items:center; gap:.8rem; padding:.7rem 1rem; background:#1e0e2f; border-bottom:1px solid rgba(255,255,255,.08)}
+.mac .dots{display:flex; gap:.4rem}
+.mac .dots i{width:9px; height:9px; border-radius:50%; display:block}
+.mac .dots i:nth-child(1){background:#ff5f56} .mac .dots i:nth-child(2){background:#ffbd2e} .mac .dots i:nth-child(3){background:#27c93f}
+.mac .url{font-family:var(--font-mono); font-size:.7rem; color:#8e719f; letter-spacing:.02em}
+.mac .stage{aspect-ratio:16/10; position:relative; overflow:hidden; background:#0b0f19}
+.mac .foot{display:flex; align-items:center; justify-content:space-between; padding:.6rem 1rem; background:#1e0e2f; border-top:1px solid rgba(255,255,255,.08); font-family:var(--font-mono); font-size:.66rem; color:#8e719f}
+.mac .foot .live{color:#10b981}
+/* 预览一：迷你三塔 */
+.mini-board{position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:14px;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.9),rgba(255,248,244,.6) 60%),linear-gradient(150deg,#ffe6d5,#ffe3ef 45%,#eaf4ff)}
+.mtw{position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
+.mtw .rod{position:absolute; bottom:6px; width:5px; height:88%; border-radius:3px; background:linear-gradient(90deg,#b9a8c9,#e6dcf0 45%,#a898bd); z-index:1}
+.mtw .base{position:absolute; bottom:0; left:4%; right:4%; height:5px; border-radius:999px; background:linear-gradient(90deg,#c9b6d6,#8b6fa5,#c9b6d6); z-index:2}
+.mtw .disks{position:relative; z-index:3; display:flex; flex-direction:column-reverse; align-items:center; gap:2px; padding-bottom:9px; width:100%}
+.mtw .disks i{display:block; height:13px; border-radius:999px; box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 6px rgba(0,0,0,.28),0 2px 4px rgba(45,20,69,.18)}
+.mtw .name{position:absolute; bottom:-2px; font-family:var(--font-mono); font-size:.62rem; color:rgba(45,20,69,.5); z-index:4}
+/* 预览二：迷你网页 */
+.mini-site{position:absolute; inset:0; background:linear-gradient(150deg,#fff8f4,#ffe9f3 55%,#eef3ff); padding:16px; display:flex; flex-direction:column; gap:6px}
+.mini-site .ln{height:7px; border-radius:4px; background:rgba(45,20,69,.16)}
+.mini-site .ln.big{height:16px; width:58%; background:rgba(234,88,12,.55)}
+.mini-site .ln.mid{width:76%} .mini-site .ln.sm{width:44%}
+.mini-site .chip{width:74px; height:16px; border-radius:4px; background:var(--accent); margin-top:4px}
+.mini-site .row{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:auto}
+.mini-site .box{height:44px; border-radius:7px; background:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.9); box-shadow:0 6px 14px rgba(45,20,69,.08)}
+/* 预览三：证书 */
+.mini-cert{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:linear-gradient(150deg,#fff4e3,#ffe0c2 45%,#ffe9f6 100%)}
+.mini-cert .paper{width:100%; height:100%; border-radius:6px; background:#fffdf8; border:1px solid rgba(234,88,12,.28); padding:14px; display:flex; flex-direction:column; gap:6px; box-shadow:0 10px 24px rgba(45,20,69,.12)}
+.mini-cert .paper .h{font-family:var(--font-serif); font-size:1.05rem; font-weight:700; color:#2d1445}
+.mini-cert .paper .s{font-family:var(--font-mono); font-size:.6rem; color:#8e719f; letter-spacing:.12em; text-transform:uppercase}
+.mini-cert .seal{margin-top:auto; align-self:flex-end; width:52px; height:52px; border-radius:50%; border:2px solid rgba(234,88,12,.5); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:var(--accent); transform:rotate(-9deg)}
+
+/* 侧边梯级 */
+.ladder{position:fixed; right:1.4rem; top:50%; transform:translateY(-50%); z-index:30; display:none; flex-direction:column; gap:1rem;
+  opacity:0; pointer-events:none; transition:opacity .35s ease}
+.ladder.show{opacity:1; pointer-events:auto}
+@media (min-width:1280px){ .ladder{display:flex} }
+.ladder a{display:flex; align-items:center; gap:.7rem; text-decoration:none}
+.ladder .ln{font-family:var(--font-mono); font-size:.7rem; font-weight:700; color:var(--muted); transition:.3s}
+.ladder .tr{width:3px; height:22px; border-radius:999px; background:rgba(142,113,159,.35); position:relative; overflow:hidden}
+.ladder .tr::after{content:""; position:absolute; inset:0 0 auto 0; height:0; background:var(--accent); transition:height .35s}
+.ladder a.on .ln{color:var(--accent)}
+.ladder a.on .tr::after{height:100%}
+
+/* ==================== 时间线：波浪竖线 · 图文左右交错 ==================== */
+.timeline{position:relative; max-width:1120px; margin:3.5rem auto 0; padding:1rem 0}
+.tl-line{position:absolute; top:0; bottom:0; left:50%; width:20px; transform:translateX(-50%); pointer-events:none}
+.tl-line svg{width:100%; height:100%; display:block}
+.tl-row{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,5vw,4.5rem); align-items:center; padding:0 0 3.4rem}
+.tl-row:last-child{padding-bottom:1rem}
+.tl-dot{position:absolute; top:2.4rem; left:50%; transform:translateX(-50%); width:18px; height:18px; border-radius:50%; background:#fff; border:4px solid var(--accent); box-shadow:0 0 0 4px rgba(234,88,12,.15); z-index:2}
+
+/* 文字面板 */
+.tl-text{text-align:center; display:flex; flex-direction:column; align-items:center; gap:.55rem}
+.tl-row.media-right .tl-text{grid-column:1}
+.tl-row.media-left .tl-text{grid-column:2}
+.tl-top{display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:.5rem}
+.tl-period{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.1em; color:var(--muted); font-weight:700}
+.fp-type{font-family:var(--font-mono); font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; width:fit-content; padding:.22rem .6rem; border-radius:999px}
+.fp-type.stu{color:var(--accent); background:rgba(234,88,12,.10); border:1px solid rgba(234,88,12,.35)}
+.fp-type.ach{color:var(--amber); background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4)}
+.fp-type.prj{color:var(--accent2); background:rgba(139,92,246,.10); border:1px solid rgba(139,92,246,.35)}
+.tl-role{font-family:var(--font-serif); font-size:clamp(1.35rem,2.6vw,1.9rem); font-weight:700; color:var(--text); line-height:1.25; margin:.4rem 0 .2rem}
+.tl-org{color:var(--accent); font-weight:600; font-size:.95rem; margin:0}
+.tl-desc{color:var(--text2); font-size:.92rem; line-height:1.8; margin:0; max-width:420px}
+.tl-stats{display:flex; flex-direction:column; gap:.4rem; margin-top:.8rem; width:100%; max-width:340px}
+.tl-stats .rrow{display:flex; justify-content:space-between; gap:1rem; font-family:var(--font-mono); font-size:.74rem; color:var(--muted); border-bottom:1px dashed rgba(45,20,69,.14); padding-bottom:.35rem}
+.tl-stats .rrow b{color:var(--text)}
+
+/* 图片卡片：悬停翻面，黑底 + 圆形图标 */
+.tl-media{perspective:1200px; height:310px; outline:none}
+.tl-row.media-right .tl-media{grid-column:2}
+.tl-row.media-left .tl-media{grid-column:1}
+.tl-media-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.tl-media:hover .tl-media-inner,.tl-media:focus-within .tl-media-inner{transform:rotateY(180deg)}
+.tl-mface{position:absolute; inset:0; border-radius:1.1rem; display:flex; flex-direction:column; overflow:hidden; opacity:0; transition:opacity .3s ease; text-align:left; background:#fff}
+.tl-mfront{border:1px solid rgba(45,20,69,.12); box-shadow:0 14px 34px rgba(45,20,69,.10); opacity:1}
+.tl-mback{background:#171126; color:#f1eef7; transform:rotateY(180deg); border:1px solid rgba(255,255,255,.08)}
+.tl-media:hover .tl-mfront,.tl-media:focus-within .tl-mfront{opacity:0}
+.tl-media:hover .tl-mback,.tl-media:focus-within .tl-mback{opacity:1}
+.m-head{display:flex; align-items:center; gap:.7rem; padding:1.1rem 1.2rem .6rem}
+.m-ava{width:42px; height:42px; border-radius:50%; background:rgba(234,88,12,.12); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex:none}
+.m-who{display:flex; flex-direction:column; gap:2px; min-width:0}
+.m-who b{font-size:.92rem; color:var(--text); line-height:1.2}
+.m-who i{font-style:normal; font-family:var(--font-mono); font-size:.66rem; color:var(--muted); letter-spacing:.05em}
+.m-text{padding:.2rem 1.2rem .7rem; font-size:.86rem; line-height:1.7; color:var(--text2); margin:0}
+.m-cover{flex:1; margin:0 1.2rem; border-radius:.8rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35rem; text-align:center; padding:.6rem; min-height:0}
+.m-cover .m-big{font-family:var(--font-serif); font-weight:700; font-size:1.5rem; letter-spacing:.06em; color:rgba(15,23,42,.82)}
+.m-cover .m-mini{font-family:var(--font-mono); font-size:.58rem; letter-spacing:.14em; color:rgba(15,23,42,.55); text-transform:uppercase}
+.m-act{display:flex; align-items:center; gap:1.1rem; padding:.8rem 1.2rem 1rem; font-size:.9rem; color:var(--muted)}
+.m-act span{opacity:.85}
+.fb-circle{width:74px; height:74px; border-radius:50%; border:1.5px solid rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:1.7rem; margin:0 auto 1.1rem}
+.fb-org{color:#f5b86a; font-size:.92rem; font-weight:600; margin:0 0 .6rem; line-height:1.4}
+.fb-desc{color:rgba(241,238,247,.78); font-size:.86rem; line-height:1.75; margin:0}
+
+/* ==================== 在线控制台 ==================== */
+.terminal-shell{border-radius:.9rem; overflow:hidden; background:#1e0e2f; box-shadow:0 30px 70px rgba(45,20,69,.28); border:1px solid rgba(234,88,12,.24); margin-top:2.4rem}
+.ts-bar{display:flex; align-items:center; gap:.9rem; padding:.72rem 1rem; background:#1e0e2f; border-bottom:1px solid rgba(255,255,255,.08)}
+.ts-bar .dots{display:flex; gap:.4rem}
+.ts-bar .dots i{width:10px; height:10px; border-radius:50%; display:block}
+.ts-bar .dots i:nth-child(1){background:#ff5f56} .ts-bar .dots i:nth-child(2){background:#ffbd2e} .ts-bar .dots i:nth-child(3){background:#27c93f}
+.ts-bar .url{font-family:var(--font-mono); font-size:.72rem; color:#8e719f}
+.ts-bar .spacer{flex:1}
+.tbtn{border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#e7dffa; border-radius:5px; padding:.3rem .7rem; font-family:var(--font-mono); font-size:.68rem; cursor:pointer; transition:.2s}
+.tbtn:hover{background:rgba(234,88,12,.22); border-color:rgba(234,88,12,.5); color:#fff}
+
+.cwin-body{
+  -webkit-user-select:none; user-select:none; outline:none;
+  min-height:340px; padding:18px 20px 22px; color:#e8e8e8;
+  font-family:Consolas,"Courier New","Noto Sans SC",monospace; font-size:14.5px;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(234,88,12,.08),transparent 62%),#0b0714;
+}
+.cw-center{text-align:center}
+.cw-status,.cw-tip{line-height:1.8}
+.cw-tip{margin-bottom:8px}
+.cw-board{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 26px}
+.cw-tower{position:relative; max-width:250px; width:100%; justify-self:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer}
+.cw-disks{position:relative; z-index:3; display:flex; flex-direction:column-reverse; align-items:center; gap:var(--disk-gap,1px); width:100%; padding-bottom:8px}
+.cw-disk{height:var(--disk-h,22px); border-radius:999px; transition:width .18s ease}
+.cw-rod{position:absolute; bottom:7px; left:50%; transform:translateX(-50%); width:6px; border-radius:4px; z-index:1;
+  background:linear-gradient(90deg,#3a4356,#8b96ad 45%,#303749); box-shadow:0 0 10px rgba(140,165,210,.22)}
+.cw-base{position:absolute; bottom:0; left:6%; right:6%; height:5px; border-radius:999px;
+  background:linear-gradient(90deg,#2b3245,#5c6a86,#2b3245); z-index:2}
+.cw-name{position:absolute; bottom:-19px; color:#c9d1e2; font-weight:700; font-size:13px; font-family:"Roboto Condensed",monospace}
+.cw-name.sel{color:#7ee787; text-shadow:0 0 10px rgba(126,231,135,.8)}
+.cw-menu{margin-top:4px}
+.cw-line{white-space:pre; line-height:1.8; font-family:Consolas,"Courier New","Noto Sans SC",monospace}
+.cw-input{margin-top:10px; line-height:1.9}
+.cw-caret{animation:cwblink 1s steps(2,start) infinite}
+@keyframes cwblink{0%,100%{opacity:1}50%{opacity:0}}
+.cw-note{margin-top:12px; padding:9px 13px; border-radius:8px; font-size:12px; line-height:1.7;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); color:#cfc6e6; font-family:var(--font-sans)}
+.cw-note b{color:#ffbf8a}
+
+.srcbox{margin-top:1.7rem; border:1px solid rgba(234,88,12,.22); border-radius:.8rem; overflow:hidden;
+  background:rgba(255,255,255,.72); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  box-shadow:0 14px 36px rgba(45,20,69,.08)}
+.srcbox summary{cursor:pointer; list-style:none; padding:.95rem 1.2rem; display:flex; align-items:center; justify-content:space-between;
+  font-family:var(--font-mono); font-size:.78rem; letter-spacing:.04em; color:var(--text)}
+.srcbox[open] summary{border-bottom:1px dashed rgba(234,88,12,.22)}
+.srcbox summary::-webkit-details-marker{display:none}
+.srcbox summary .fname{color:var(--muted); font-size:.7rem}
+.cpre{margin:0; padding:1rem 1.2rem 1.2rem; max-height:340px; overflow:auto; background:#12081f;
+  font-family:Consolas,"Courier New",monospace; font-size:12.5px; line-height:1.65; color:#cbd5e1; white-space:pre}
+
+/* ==================== 联系 ==================== */
+.contact{position:relative; padding:clamp(70px,12vh,130px) clamp(20px,6vw,80px) 2rem; text-align:center; z-index:10}
+.contact .sec-h{font-size:clamp(2rem,5.4vw,3.6rem); margin-bottom:.8rem}
+.contact .sec-sub{margin:0 auto; text-align:center}
+.info-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; max-width:1100px; margin:2.6rem auto 0; text-align:left}
+.info-card{display:flex; align-items:center; gap:.95rem; padding:1.2rem 1.25rem; border-radius:1.1rem;
+  background:transparent; border:1px solid rgba(45,20,69,.12); text-decoration:none; transition:.25s}
+a.info-card:hover{transform:translateY(-4px); border-color:rgba(139,92,246,.45); background:rgba(255,255,255,.35)}
+.info-ico{flex:none; width:2.9rem; height:2.9rem; border-radius:.85rem; background:rgba(139,92,246,.12);
+  color:var(--accent2); display:flex; align-items:center; justify-content:center}
+.info-ico svg{width:1.45rem; height:1.45rem; stroke:var(--accent2); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.info-lbl{display:block; font-family:var(--font-mono); font-size:.62rem; letter-spacing:.18em; color:var(--muted); text-transform:uppercase}
+.info-val{display:block; color:var(--text); font-size:.92rem; font-weight:600; margin-top:.2rem; line-height:1.35; word-break:break-all}
+.form{max-width:720px; margin:3rem auto 0; display:grid; grid-template-columns:1fr; gap:1.6rem; text-align:left}
+@media (min-width:768px){ .form{grid-template-columns:1fr 1fr} }
+.field{display:flex; flex-direction:column; gap:.2rem}
+.field.full{grid-column:1 / -1}
+.cinput{
+  width:100%; font-family:var(--font-mono); font-size:.92rem; color:var(--text);
+  background:transparent; border:none; border-bottom:2px solid rgba(234,88,12,.20);
+  padding:.8rem 0; outline:none; resize:none; transition:border-color .3s; overflow:hidden;
+}
+textarea.cinput{min-height:2.6rem; line-height:1.7; scrollbar-width:none}
+textarea.cinput::-webkit-scrollbar{display:none}
+.cinput:focus{box-shadow:inset 0 -2px 0 rgba(234,88,12,.10)}
+.cinput::placeholder{color:var(--muted); font-family:var(--font-mono)}
+.cinput:focus{border-bottom-color:var(--accent)}
+.submit{
+  grid-column:1 / -1; justify-self:center; margin-top:.6rem;
+  display:inline-flex; align-items:center; gap:.5rem; border:none; cursor:pointer; font-family:var(--font-sans);
+  background:var(--accent); color:#fff; font-size:.95rem; font-weight:700; padding:.85rem 1.9rem; border-radius:999px;
+  box-shadow:0 14px 30px rgba(234,88,12,.32); transition:.25s;
+}
+.submit:hover{background:var(--accent2); transform:scale(1.04); box-shadow:0 18px 38px rgba(139,92,246,.32)}
+.footnote{margin-top:3.4rem; font-family:var(--font-mono); font-size:.72rem; color:var(--muted); letter-spacing:.04em}
+.footnote .heart{color:var(--accent)}
+
+/* 回到顶部 */
+.totop{
+  position:fixed; right:1.2rem; bottom:1.4rem; z-index:50; width:2.6rem; height:2.6rem; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  border:1px solid rgba(234,88,12,.32); background:rgba(255,255,255,.82); color:var(--text);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  box-shadow:0 10px 26px rgba(45,20,69,.14); opacity:0; pointer-events:none; transition:.3s;
+}
+.totop.on{opacity:1; pointer-events:auto}
+.totop:hover{color:var(--accent); transform:translateY(-3px)}
+
+/* ==================== 弹窗 ==================== */
+.modal{position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:1.2rem;
+  background:rgba(45,20,69,.32); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  opacity:0; pointer-events:none; transition:opacity .3s}
+.modal.on{opacity:1; pointer-events:auto}
+.mcard{width:100%; max-width:600px; max-height:82vh; overflow:auto; border-radius:1.1rem; padding:1.8rem;
+  background:rgba(255,250,246,.94); border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 30px 80px rgba(45,20,69,.28); transform:translateY(16px) scale(.98); transition:transform .35s}
+.modal.on .mcard{transform:none}
+.mclose{float:right; border:none; background:transparent; font-size:1.3rem; line-height:1; color:var(--muted); cursor:pointer; padding:.2rem}
+.mclose:hover{color:var(--accent)}
+.mtitle{display:flex; align-items:center; gap:.6rem; font-family:var(--font-serif); font-size:1.3rem; font-weight:700; color:var(--text); margin:0 0 1rem}
+.mlist{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.7rem}
+.mlist li{position:relative; padding-left:1.1rem; color:var(--text2); font-size:.92rem; line-height:1.7}
+.mlist li::before{content:""; position:absolute; left:0; top:.62rem; width:5px; height:5px; border-radius:50%; background:var(--accent)}
+.mtags{display:flex; flex-wrap:wrap; gap:.45rem; margin-top:1.2rem}
+.mt{font-family:var(--font-mono); font-size:.68rem; color:var(--accent); background:rgba(234,88,12,.10); border:1px solid rgba(234,88,12,.3); border-radius:999px; padding:.2rem .6rem}
+
+/* ==================== 响应式 ==================== */
+@media (max-width:1023px){
+  .panel{grid-template-columns:1fr; gap:1.4rem; min-height:auto; border-radius:1.4rem}
+  .badge-col{min-height:0; order:-1; margin-bottom:.4rem}
+  .badge-wrap{width:min(260px,72%); transform:rotate(-2deg)}
+  .strap{display:none}
+  .hero-h{font-size:clamp(1.8rem,7vw,2.6rem); margin:1rem 0 1.4rem}
+  .hero-left{padding-bottom:0}
+  .socials{padding-top:1.4rem}
+  .deck{height:calc(100vh * 5.2)}
+  .nav-links{display:none}
+}
+@media (max-width:767px){
+  .deck{height:calc(100vh * 4.6)}
+  .slide{padding:8px}
+  .bio{font-size:.9rem; line-height:1.65}
+  .sec-h{font-size:1.6rem}
+  .stats{grid-template-columns:1fr}
+  .cw-board{height:190px}
+  .tl-line{left:12px}
+  .tl-row{grid-template-columns:1fr; gap:1.3rem; padding:0 0 2.6rem}
+  .tl-row.media-right .tl-text,.tl-row.media-left .tl-text,.tl-row.media-right .tl-media,.tl-row.media-left .tl-media{grid-column:1}
+  .tl-dot{left:3px; transform:none}
+  .tl-media{height:280px}
+  .info-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .badge-wrap,.sleeve{animation:none}
+  .slide{transition:none}
+  *{scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="aura"></div><div class="fade"></div></div>
+
+<div class="navbar-wrap"><nav class="navbar" id="navbar" aria-label="页面导航">
+  <span class="brand">CJR</span>
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#skills">Skill</a>
+  <a href="#work">Work</a>
+  <a href="#awards">Award</a>
+  <a href="#contact">Chat</a>
+</nav></div>
+
+<!-- ==================== 首页轮播：六屏 ==================== -->
+<section class="deck" id="home">
+  <div class="deck-stage">
+
+    <!-- 屏 01 -->
+    <div class="slide on" style="--acc:#ea580c">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta">
+            <span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span>
+          </div>
+          <h1 class="hero-h"><span>Hi, I am</span><span class="n">陈俊茹</span></h1>
+          <span class="pill">计算机科学与技术 · 大二</span>
+          <p class="bio">在<b>湛江科技学院</b>读计算机科学与技术，喜欢把想法写成能跑起来的东西：从 C 语言的控制台小程序，到能在浏览器里交互的网页。最近在做数据结构结课设计《汉诺塔游戏》，也在准备数学建模与职业规划大赛。</p>
+          <div class="socials">
+            <a class="soc" href="tel:16626416738" title="拨打电话">☎</a>
+            <a class="soc" href="mailto:1775939807@qq.com" title="发送邮件">✉</a>
+            <a class="soc" href="#work" title="查看作品">⌘</a>
+            <a class="soc" href="#play" title="在线体验">▶</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Student ID</div><div class="c-date">2025 — 2029</div></div>
+                <div class="c-photo" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#ffe0c2,#ffb98f 46%,#ffc6dd 82%,#d0c0ff)">
+                  <span class="big">CJR</span><span class="mini">Chen Jun Ru</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">陈俊茹</div>
+                  <div class="c-tag">计算机科学与技术 · 大二</div>
+                  <div class="c-meta">湛江科技学院 · 本科在读</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屏 02 -->
+    <div class="slide" style="--acc:#8b5cf6">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta"><span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span></div>
+          <h1 class="hero-h"><span>About</span><span class="n">me</span></h1>
+          <span class="pill">湛江科技学院 · 本科 2025—2029</span>
+          <p class="bio">大一综测<b>班级第二</b>、<b>专业第十二</b>；主修 C 程序设计、数据结构、数据库原理、计算机网络与操作系统原理。教育背景、实践经历、编程作品、荣誉证书——四张卡片就藏在下面的「一览」里，点开能看到全部细节。</p>
+          <div class="socials">
+            <a class="soc" href="#about" title="查看一览">↓</a>
+            <a class="soc" href="mailto:1775939807@qq.com" title="发送邮件">✉</a>
+            <a class="soc" href="#path" title="我的轨迹">◎</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Profile</div><div class="c-date">Chen Jun Ru</div></div>
+                <div class="c-photo has-img">
+                  <img class="c-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QCNVbxKhboYciLxVrfyc84PDnPf" alt="湛江科技学院校园晚霞">
+                  <span class="big">本科在读</span><span class="mini">2025.09 — 2029.06</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">计算机科学与技术</div>
+                  <div class="c-tag">大一综测 · 专业前列</div>
+                  <div class="c-meta">班级第二 / 专业第十二</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屏 03 -->
+    <div class="slide" style="--acc:#db2777">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta"><span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span></div>
+          <h1 class="hero-h"><span>My</span><span class="n">skills</span></h1>
+          <span class="pill">C · 数据结构 · 前端 · SQL</span>
+          <p class="bio">课堂上学的是原理，动手练的是工程：C 语言的指针与递归、数据结构的存储与遍历、网页的布局与交互、Linux 命令行与数据库查询。六个模块，每一条都对应一次真实的作业或项目。</p>
+          <div class="socials">
+            <a class="soc" href="#skills" title="技能矩阵">▤</a>
+            <a class="soc" href="#work" title="项目">⌘</a>
+            <a class="soc" href="#play" title="在线体验">▶</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Skill Set</div><div class="c-date">6 Modules</div></div>
+                <div class="c-photo" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#ffe9b8,#ffcf6b 45%,#ffb0c8 82%,#c6b5ff)">
+                  <span class="big">{ }</span><span class="mini">Code &amp; Algorithm</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">C · JS · SQL</div>
+                  <div class="c-tag">动手优先</div>
+                  <div class="c-meta">课程设计 / 竞赛 / 自主项目</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屏 04 -->
+    <div class="slide" style="--acc:#f59e0b">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta"><span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span></div>
+          <h1 class="hero-h"><span>Project</span><span class="n">汉诺塔</span></h1>
+          <span class="pill">C 语言 · 数据结构结课设计</span>
+          <p class="bio">自动演示按最优序列递归求解，手动游玩校验「大盘不能压小盘」，下一步提示按当前局面推导，还支持移动速度与字体颜色设置。往下有一份完全按 <b>two.exe</b> 还原的网页控制台，可以直接上手。</p>
+          <div class="socials">
+            <a class="soc" href="#work" title="项目详情">⌘</a>
+            <a class="soc" href="#play" title="开始体验">▶</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Project 01</div><div class="c-date">Autumn · 2025</div></div>
+                <div class="c-photo has-img">
+                  <img class="c-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JgUhbZUJvolMnVxKkujcx9LrnVI" alt="汉诺塔霓虹插画">
+                  <span class="big">汉诺塔</span><span class="mini">Tower of Hanoi</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">汉诺塔游戏</div>
+                  <div class="c-tag">C 语言 · 递归</div>
+                  <div class="c-meta">2^n-1 步 · 3—64 圆盘</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屏 05 -->
+    <div class="slide" style="--acc:#059669">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta"><span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span></div>
+          <h1 class="hero-h"><span>My</span><span class="n">awards</span></h1>
+          <span class="pill">奖学金二等 · 数模省三</span>
+          <p class="bio">学期学业成绩与综合测评都表现优秀；数学建模竞赛里负责问题分析、模型建立与代码求解，拿到省级三等奖；也在大学生职业规划大赛里把自己的路径认真梳理了一遍。</p>
+          <div class="socials">
+            <a class="soc" href="#awards" title="荣誉详情">🏆</a>
+            <a class="soc" href="#path" title="我的轨迹">◎</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Awards</div><div class="c-date">4 Entries</div></div>
+                <div class="c-photo" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#c9f7e0,#8ce8c3 45%,#ffe0a8 82%,#ffb8d6)">
+                  <span class="big" style="font-size:1.5rem">奖学金 · 省三</span><span class="mini">Scholarship · MCM</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">奖学金 · 省三</div>
+                  <div class="c-tag">2025—2026 学年</div>
+                  <div class="c-meta">综测前列 · 竞赛获奖</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屏 06 -->
+    <div class="slide" style="--acc:#ea580c">
+      <div class="panel">
+        <div class="hero-left">
+          <div class="meta"><span class="time" data-clock>00:00:00</span><span class="dot">·</span><span>27.2°C</span><span class="dot">/</span><span>湛江 · 广东</span></div>
+          <h1 class="hero-h"><span>Let's</span><span class="n">talk</span></h1>
+          <span class="pill">课程作业 · 项目合作 · 随便聊聊</span>
+          <p class="bio">想聊 C 语言的指针、递归怎么写才不容易错、或者一起做个网页，都可以直接找我。下面留了联系方式，留言也行。</p>
+          <div class="socials">
+            <a class="soc" href="tel:16626416738" title="拨打电话">☎</a>
+            <a class="soc" href="mailto:1775939807@qq.com" title="发送邮件">✉</a>
+            <a class="soc" href="#contact" title="留言">✎</a>
+          </div>
+        </div>
+        <div class="badge-col">
+          <div class="badge-wrap">
+            <div class="strap l"></div><div class="strap r"></div>
+            <div class="clip"><div class="clip-ring"></div><div class="clip-hook"></div></div>
+            <div class="sleeve">
+              <div class="idcard">
+                <div class="c-head"><div class="c-title">Contact</div><div class="c-date">Chen Jun Ru</div></div>
+                <div class="c-photo has-img">
+                  <img class="c-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EG4pbX57posO9txUSF7cMzAHnSh" alt="陈俊茹自拍">
+                  <span class="big" style="font-size:1.15rem;letter-spacing:.18em">HELLO</span><span class="mini">Let&rsquo;s Talk · CJR</span>
+                </div>
+                <div class="c-foot">
+                  <div class="c-name">陈俊茹</div>
+                  <div class="c-tag">随时联系</div>
+                  <div class="c-meta c-meta--ghost">16626416738 · 1775939807@qq.com</div>
+                </div>
+              </div>
+              <div class="c-side"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skill</a><a href="#work">Work</a><a href="#awards">Award</a><a href="#contact">Chat</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span class="deck-hint" aria-hidden="true">往下滚动，切换下一屏</span>
+  </div>
+</section>
+
+<!-- ==================== 一览（Bento） ==================== -->
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">01</span><span>At a Glance</span></div>
+    <h2 class="sec-h reveal">At a <span class="it">Glance</span></h2>
+    <p class="sec-sub reveal">一屏看完：六个技能模块的熟练度、几项拿得出手的学业成绩，以及四张可以点开的卡片——教育背景、实践经历、编程作品和荣誉证书。</p>
+
+    <div class="bento">
+      <!-- 技能 -->
+      <div class="bcard reveal" id="skills">
+        <span class="blabel">Skill Matrix</span>
+        <h3 class="btitle">技能矩阵</h3>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">C 语言</span><span class="bar-pct">88%</span></div><div class="bar-track"><div class="bar-fill" data-p="88"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">数据结构</span><span class="bar-pct">84%</span></div><div class="bar-track"><div class="bar-fill p" data-p="84"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">算法与递归</span><span class="bar-pct">80%</span></div><div class="bar-track"><div class="bar-fill a" data-p="80"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">HTML / CSS / JS</span><span class="bar-pct">76%</span></div><div class="bar-track"><div class="bar-fill v" data-p="76"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">MySQL / SQL</span><span class="bar-pct">70%</span></div><div class="bar-track"><div class="bar-fill g" data-p="70"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span class="bar-name">Linux Shell</span><span class="bar-pct">66%</span></div><div class="bar-track"><div class="bar-fill" data-p="66"></div></div></div>
+        </div>
+        <div class="bglow"></div>
+      </div>
+
+      <!-- 学业战绩 -->
+      <div class="bcard reveal">
+        <span class="blabel">Academic Record</span>
+        <h3 class="btitle">学业战绩</h3>
+        <div class="stats">
+          <div class="stat"><span class="v">02</span><span class="k">大一综测 · 班级</span></div>
+          <div class="stat"><span class="v">12</span><span class="k">大一综测 · 专业</span></div>
+          <div class="stat"><span class="v">二等<em> 奖学金</em></span><span class="k">学业成绩 + 综合测评</span></div>
+          <div class="stat"><span class="v">省三<em> 数模</em></span><span class="k">数学建模竞赛</span></div>
+        </div>
+        <div class="bglow"></div>
+      </div>
+
+      <!-- 实践经历 -->
+      <button class="bcard reveal" data-key="practice">
+        <span class="blabel">Practice</span>
+        <h3 class="btitle">实践经历</h3>
+        <div class="mrows">
+          <div class="mrow"><i></i><span>数据结构课程设计 · 独立完成汉诺塔</span></div>
+          <div class="mrow"><i></i><span>数学建模竞赛 · 省级三等奖</span></div>
+          <div class="mrow"><i></i><span>大学生职业规划大赛 · 生涯路径</span></div>
+        </div>
+        <span class="more">查看详情 →</span>
+        <div class="bglow"></div>
+      </button>
+
+      <!-- 教育背景 -->
+      <button class="bcard fcard reveal" data-key="edu">
+        <div class="banner">
+          <span class="school">湛江科技学院</span>
+          <span class="major">Computer Science &amp; Technology · 2025 — 2029</span>
+        </div>
+        <div class="body">
+          <span class="blabel">Education</span>
+          <h3 class="btitle">教育背景</h3>
+          <p class="desc">本科在读，主修 C 程序设计、数据结构、数据库原理、计算机网络、操作系统原理与高等数学。</p>
+          <div class="tags"><span class="tg">本科在读</span><span class="tg">C 语言</span><span class="tg">数据结构</span><span class="tg">数据库</span></div>
+          <span class="more">查看详情 →</span>
+        </div>
+      </button>
+
+      <!-- 编程作品 -->
+      <button class="bcard reveal" data-key="code">
+        <span class="blabel">Works</span>
+        <h3 class="btitle">编程作品</h3>
+        <div class="mrows">
+          <div class="mrow"><i></i><span>《汉诺塔游戏程序》· C 语言 · 控制台</span></div>
+          <div class="mrow"><i></i><span>《个人简介网页》· HTML / CSS / JS</span></div>
+          <div class="mrow"><i></i><span>网页还原的控制台汉诺塔 · 可交互</span></div>
+        </div>
+        <span class="more">查看详情 →</span>
+        <div class="bglow"></div>
+      </button>
+
+      <!-- 荣誉证书 -->
+      <button class="bcard reveal" data-key="honor" id="awards">
+        <span class="blabel">Awards</span>
+        <h3 class="btitle">荣誉证书</h3>
+        <div class="mrows">
+          <div class="mrow"><i></i><span>奖学金二等奖 · 学业 + 综测</span></div>
+          <div class="mrow"><i></i><span>数学建模竞赛 · 省级三等奖</span></div>
+          <div class="mrow"><i></i><span>大一综测 · 班级第二 / 专业第十二</span></div>
+        </div>
+        <span class="more">查看详情 →</span>
+        <div class="bglow"></div>
+      </button>
+    </div>
+  </div>
+  <nav class="ladder" aria-label="项目导航">
+    <a href="#work" data-l="0"><span class="ln">01</span><span class="tr"></span></a>
+    <a href="#work" data-l="1"><span class="ln">02</span><span class="tr"></span></a>
+  </nav>
+</section>
+
+<!-- ==================== 作品 ==================== -->
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">02</span><span>Deployment Portfolio</span></div>
+    <h2 class="sec-h reveal">作品 <span class="it">Portfolio</span></h2>
+    <p class="sec-sub reveal">两件真的跑起来过的东西：一份 C 语言的控制台游戏，还有一个自己写的响应式个人网页。</p>
+
+    <div class="pf-track"><div class="pf-stage">
+    <!-- 作品 01 -->
+    <div class="proj" data-proj="0">
+      <div class="pinfo">
+        <div class="peyebrow"><span class="idx">01</span><span class="cat">数据结构结课设计</span></div>
+        <h3 class="ptitle">汉诺塔游戏</h3>
+        <p class="pdesc">控制台界面的完整小游戏：自动演示按最优序列递归求解，手动游玩校验「大盘不能压小盘」，下一步提示按当前局面推导，还支持移动速度与字体颜色设置。</p>
+        <div class="console">
+          <div class="top"><span class="status"><span class="dot"></span>C · Console App</span><span class="vtag">release / two.c</span></div>
+          <div class="cmdrow">
+            <span class="pro">$</span>
+            <span class="cmd" data-cmd="gcc two.c -o two.exe &amp;&amp; two.exe">gcc two.c -o two.exe &amp;&amp; two.exe</span>
+            <button class="copy" data-copy>复制命令</button>
+          </div>
+          <div class="cfoot">
+            <div class="telemetry"><span>2^n-1 最优步数</span><span>3—64 圆盘</span></div>
+            <a class="cta" href="#play">进入体验 ▸</a>
+          </div>
+        </div>
+      </div>
+      <div class="mac">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">preview — ~/hanoi</span></div>
+        <div class="stage">
+          <div class="mini-board" id="miniBoard">
+            <div class="mtw"><div class="rod"></div><div class="base"></div><div class="disks"></div><div class="name">A</div></div>
+            <div class="mtw"><div class="rod"></div><div class="base"></div><div class="disks"></div><div class="name">B</div></div>
+            <div class="mtw"><div class="rod"></div><div class="base"></div><div class="disks"></div><div class="name">C</div></div>
+          </div>
+        </div>
+        <div class="foot"><span>✓ Spec Verified: C99</span><span class="live">● Live Preview</span></div>
+      </div>
+    </div>
+
+    <!-- 作品 02 -->
+    <div class="proj" data-proj="1">
+      <div class="pinfo">
+        <div class="peyebrow"><span class="idx">02</span><span class="cat">前端实践</span></div>
+        <h3 class="ptitle">个人简介网页</h3>
+        <p class="pdesc">响应式个人主页，含主题切换、滚动入场动画、技能进度条、卡片式详情弹窗，以及网页里还原的控制台版汉诺塔——就是你现在正在看的这一页。</p>
+        <div class="console">
+          <div class="top"><span class="status"><span class="dot"></span>HTML · CSS · JS</span><span class="vtag">release / index.html</span></div>
+          <div class="cmdrow">
+            <span class="pro">$</span>
+            <span class="cmd" data-cmd="open index.html">open index.html</span>
+            <button class="copy" data-copy>复制命令</button>
+          </div>
+          <div class="cfoot">
+            <div class="telemetry"><span>响应式布局</span><span>零依赖</span></div>
+            <a class="cta ghost" href="#home">回到首页 ▸</a>
+          </div>
+        </div>
+      </div>
+      <div class="mac">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">preview — ~/portfolio</span></div>
+        <div class="stage">
+          <div class="mini-site">
+            <div class="ln big"></div>
+            <div class="ln mid"></div>
+            <div class="chip"></div>
+            <div class="ln sm"></div>
+            <div class="ln mid"></div>
+            <div class="row"><div class="box"></div><div class="box"></div></div>
+          </div>
+        </div>
+        <div class="foot"><span>✓ Responsive Verified</span><span class="live">● Live Preview</span></div>
+      </div>
+    </div>
+
+    </div></div>
+  </div>
+</section>
+
+<!-- ==================== 时间线 ==================== -->
+<section class="section" id="path">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">03</span><span>Where I've Been</span></div>
+    <h2 class="sec-h reveal">我的 <span class="it">轨迹</span></h2>
+    <p class="sec-sub reveal">一侧文字、一侧图片，悬停图片卡翻面查看细节。</p>
+
+    <div class="timeline reveal">
+      <div class="tl-line" aria-hidden="true">
+        <svg viewBox="0 0 20 600" preserveAspectRatio="none">
+          <path d="M10 0 C 24 75, -4 150, 10 225 C 24 300, -4 375, 10 450 C 24 510, 4 560, 10 600" stroke="#ea580c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <article class="tl-row media-right">
+        <span class="tl-dot"></span>
+        <div class="tl-text">
+          <div class="tl-top"><span class="tl-period">2025.09</span><span class="fp-type stu">Study</span></div>
+          <h3 class="tl-role">入学报到</h3>
+          <p class="tl-org">湛江科技学院 · 计算机科学与技术</p>
+          <p class="tl-desc">走进湛江科技学院计算机科学与技术专业，从 C 语言的变量、循环、数组、指针开始，慢慢习惯把想法拆成一步一步能跑的代码。</p>
+        </div>
+        <div class="tl-media" tabindex="0">
+          <div class="tl-media-inner">
+            <div class="tl-mface tl-mfront">
+              <div class="m-head"><span class="m-ava">🎓</span><span class="m-who"><b>陈俊茹</b><i>2025.09 · 入学</i></span></div>
+              <p class="m-text">从零开始学 C 语言，一个学期写完了全部上机题。</p>
+              <div class="m-cover" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#ffe0c2,#ffb98f 46%,#ffc6dd 82%,#d0c0ff)"><span class="m-big">CJR</span><span class="m-mini">Freshman · CS</span></div>
+              <div class="m-act"><span>👍</span><span>💬</span><span>🔁</span><span>✈</span></div>
+            </div>
+            <div class="tl-mface tl-mback">
+              <div class="fb-circle">🎓</div>
+              <p class="fb-org">湛江科技学院 · 计算机科学与技术</p>
+              <p class="fb-desc">变量、循环、数组、指针逐个过关，学会用程序把问题拆成可执行的步骤。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="tl-row media-left">
+        <span class="tl-dot"></span>
+        <div class="tl-media" tabindex="0">
+          <div class="tl-media-inner">
+            <div class="tl-mface tl-mfront">
+              <div class="m-head"><span class="m-ava">🏅</span><span class="m-who"><b>陈俊茹</b><i>2025—2026 · 综测</i></span></div>
+              <p class="m-text">学业成绩与综合测评都稳定在前列，也第一次拿到奖学金。</p>
+              <div class="m-cover" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#d8ccff,#b7a4ff 45%,#ffc0dd 82%,#ffe0b8)"><span class="m-big">奖学金 · 二等</span><span class="m-mini">Scholarship</span></div>
+              <div class="m-act"><span>👍</span><span>💬</span><span>🔁</span><span>✈</span></div>
+            </div>
+            <div class="tl-mface tl-mback">
+              <div class="fb-circle">🏅</div>
+              <p class="fb-org">专业第十二 · 奖学金二等奖</p>
+              <p class="fb-desc">综测班级第 2、专业第 12，学业与综合表现都稳定在前列。</p>
+            </div>
+          </div>
+        </div>
+        <div class="tl-text">
+          <div class="tl-top"><span class="tl-period">2025—2026</span><span class="fp-type ach">Achievement</span></div>
+          <h3 class="tl-role">大一综测 · 班级第二</h3>
+          <p class="tl-org">专业第十二 · 奖学金二等奖</p>
+          <p class="tl-desc">课堂作业、上机实践与平时表现一起计入综测，第一次靠稳定的积累拿到奖学金。</p>
+          <div class="tl-stats">
+            <div class="rrow"><span>综合测评 · 班级</span><b>第 2 名</b></div>
+            <div class="rrow"><span>综合测评 · 专业</span><b>第 12 名</b></div>
+            <div class="rrow"><span>奖学金</span><b>二等奖</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="tl-row media-right">
+        <span class="tl-dot"></span>
+        <div class="tl-text">
+          <div class="tl-top"><span class="tl-period">2025 秋</span><span class="fp-type prj">Project</span></div>
+          <h3 class="tl-role">数据结构结课设计</h3>
+          <p class="tl-org">《汉诺塔游戏程序》· C 语言</p>
+          <p class="tl-desc">独立完成递归求解、手动校验、下一步提示，还支持移动速度与字体颜色设置，最后把控制台搬进了网页。</p>
+        </div>
+        <div class="tl-media" tabindex="0">
+          <div class="tl-media-inner">
+            <div class="tl-mface tl-mfront">
+              <div class="m-head"><span class="m-ava">⌘</span><span class="m-who"><b>陈俊茹</b><i>2025 秋 · 课程设计</i></span></div>
+              <p class="m-text">最优序列递归，大盘不能压小盘，下一步按当前局面推导。</p>
+              <div class="m-cover" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#ffd3e0,#ff9fc0 45%,#c9b6ff 82%,#a9e8ff)"><span class="m-big">汉诺塔</span><span class="m-mini">Tower of Hanoi</span></div>
+              <div class="m-act"><span>👍</span><span>💬</span><span>🔁</span><span>✈</span></div>
+            </div>
+            <div class="tl-mface tl-mback">
+              <div class="fb-circle">⌘</div>
+              <p class="fb-org">《汉诺塔游戏程序》· C 语言</p>
+              <p class="fb-desc">2^n-1 最优步 · 3—64 圆盘，自动演示、手动游玩、速度与配色可调。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="tl-row media-left">
+        <span class="tl-dot"></span>
+        <div class="tl-media" tabindex="0">
+          <div class="tl-media-inner">
+            <div class="tl-mface tl-mfront">
+              <div class="m-head"><span class="m-ava">🏆</span><span class="m-who"><b>陈俊茹</b><i>2026 · 竞赛</i></span></div>
+              <p class="m-text">三人团队里负责问题分析、模型建立与代码求解。</p>
+              <div class="m-cover" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#c9f7e0,#8ce8c3 45%,#ffe0a8 82%,#ffb8d6)"><span class="m-big">数模 · 省三</span><span class="m-mini">MCM · Provincial</span></div>
+              <div class="m-act"><span>👍</span><span>💬</span><span>🔁</span><span>✈</span></div>
+            </div>
+            <div class="tl-mface tl-mback">
+              <div class="fb-circle">🏆</div>
+              <p class="fb-org">三人团队 · 分析 / 建模 / 求解</p>
+              <p class="fb-desc">把题意拆成可计算的模型，写代码跑数据，最后一起把论文改到能交。</p>
+            </div>
+          </div>
+        </div>
+        <div class="tl-text">
+          <div class="tl-top"><span class="tl-period">2026</span><span class="fp-type ach">Achievement</span></div>
+          <h3 class="tl-role">数学建模竞赛 · 省级三等奖</h3>
+          <p class="tl-org">问题分析 / 模型建立 / 代码求解</p>
+          <p class="tl-desc">在团队里把现实问题抽象成模型，配合编程求解结果，完成论文撰写，拿到省级三等奖。</p>
+        </div>
+      </article>
+
+      <article class="tl-row media-right">
+        <span class="tl-dot"></span>
+        <div class="tl-text">
+          <div class="tl-top"><span class="tl-period">2026</span><span class="fp-type stu">Practice</span></div>
+          <h3 class="tl-role">大学生职业规划大赛</h3>
+          <p class="tl-org">自我认知 · 职业目标 · 生涯路径</p>
+          <p class="tl-desc">第一次认真写清楚自己想做什么：把代码写好，把东西做出来，然后一直做下去。</p>
+        </div>
+        <div class="tl-media" tabindex="0">
+          <div class="tl-media-inner">
+            <div class="tl-mface tl-mfront">
+              <div class="m-head"><span class="m-ava">✎</span><span class="m-who"><b>陈俊茹</b><i>2026 · 规划</i></span></div>
+              <p class="m-text">梳理兴趣、能力与目标岗位，把大学剩余几年拆成可执行路径。</p>
+              <div class="m-cover" style="background:radial-gradient(70% 60% at 30% 18%,rgba(255,255,255,.95),transparent 62%),linear-gradient(150deg,#ffe0c2,#ffb98f 45%,#ffc6dd 82%,#d0c0ff)"><span class="m-big">Career Plan</span><span class="m-mini">Self · Goal · Path</span></div>
+              <div class="m-act"><span>👍</span><span>💬</span><span>🔁</span><span>✈</span></div>
+            </div>
+            <div class="tl-mface tl-mback">
+              <div class="fb-circle">✎</div>
+              <p class="fb-org">自我认知 · 职业目标 · 生涯路径</p>
+              <p class="fb-desc">结合课程、项目与竞赛经历，明确技术方向，制定分阶段的学习与实践计划。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 在线体验 ==================== -->
+<section class="section" id="play">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">04</span><span>Live Demo</span></div>
+    <h2 class="sec-h reveal">Try it <span class="it">now</span></h2>
+    <p class="sec-sub reveal">下面这个窗口就是 <b>two.exe</b> 的网页版：点一下窗口获取焦点，之后全部用键盘操作，和你在 Dev-C++ 里运行完全一样——菜单直接按数字 1~5。</p>
+
+    <div class="terminal-shell reveal">
+      <div class="ts-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="url">two.exe — C:\Users\CJR\hanoi</span>
+        <span class="spacer"></span>
+        <button class="tbtn" id="cwRestart">重新开始</button>
+        <button class="tbtn" id="dlSrcTop">下载 C 源码</button>
+      </div>
+      <div class="cwin-body" id="cwinBody" tabindex="0"></div>
+    </div>
+
+    <details class="srcbox">
+      <summary><span>查看原始 C 语言源码</span><span class="fname">two.c · Windows 控制台</span></summary>
+      <pre id="cCode" class="cpre"></pre>
+    </details>
+  </div>
+</section>
+
+<!-- ==================== 联系 ==================== -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="sec-h reveal">想了解 <span class="it">更多？</span></h2>
+    <p class="sec-sub reveal">有课程作业要一起做、有项目想聊聊，或者只是想讨论一下递归怎么写才不容易错，都可以直接留言。</p>
+
+    <div class="info-grid reveal">
+      <a class="info-card" href="tel:16626416738">
+        <span class="info-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        <span><span class="info-lbl">Phone</span><span class="info-val">166 2641 6738</span></span>
+      </a>
+      <a class="info-card" href="mailto:1775939807@qq.com">
+        <span class="info-ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+        <span><span class="info-lbl">Email</span><span class="info-val">1775939807@qq.com</span></span>
+      </a>
+      <div class="info-card">
+        <span class="info-ico"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+        <span><span class="info-lbl">School</span><span class="info-val">湛江科技学院 · 计算机科学与技术</span></span>
+      </div>
+    </div>
+
+    <form class="form reveal" id="mailForm">
+      <label class="field">
+        <input class="cinput" type="text" name="name" placeholder="你叫什么？" autocomplete="name">
+      </label>
+      <label class="field">
+        <input class="cinput" type="email" name="email" placeholder="你的邮箱？" autocomplete="email">
+      </label>
+      <label class="field full">
+        <textarea class="cinput" name="msg" rows="1" placeholder="想说点什么？"></textarea>
+      </label>
+      <button class="submit" type="submit">发送邮件 <span>✈</span></button>
+    </form>
+
+    <div class="footnote">Crafted with <span class="heart">♥</span> by 陈俊茹 · CJR · 2026</div>
+  </div>
+</section>
+
+<button class="totop" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<!-- ==================== 详情弹窗 ==================== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mcard">
+    <button class="mclose" id="mClose" aria-label="关闭">×</button>
+    <h3 class="mtitle"><span id="mIcon">🎓</span><span id="mTitle">教育背景</span></h3>
+    <ul class="mlist" id="mList"></ul>
+    <div class="mtags" id="mTags"></div>
+  </div>
+</div>
+
+<script type="text/plain" id="c-source">
+#include <stdio.h>
+#include <stdlib.h>
+#include <windows.h>
+#include <conio.h>
+#include <ctype.h>
+#include <string.h>
+
+#define MAX_DISKS 64
+
+int towers[3][MAX_DISKS];
+int top[3];
+int disk_total;
+int font_color = 15;
+int move_count = 0;
+int move_delay = 400;
+int game_running = 0;
+
+/* 三个塔的中心X坐标，所有元素严格对齐 */
+const int tower_center[3] = {15, 40, 65};
+
+/* ==================== 控制台基础工具 ==================== */
+
+/* 清空输入缓冲区，解决残留字符导致的循环重复问题 */
+void clear_input_buffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
+void set_color(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void goto_xy(int x, int y) {
+    COORD pos;
+    pos.X = x;
+    pos.Y = y;
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
+}
+
+void hide_cursor() {
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = 1;
+    info.bVisible = FALSE;
+    SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
+}
+
+void show_cursor() {
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = 1;
+    info.bVisible = TRUE;
+    SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
+}
+
+/* ==================== 塔的初始化与绘制 ==================== */
+
+void init_towers(int n) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        top[i] = -1;
+    }
+    for (i = n; i >= 1; i--) {
+        towers[0][++top[0]] = i;
+    }
+    disk_total = n;
+    move_count = 0;
+}
+
+/* 绘制单一层：圆盘（无数字）或塔柱 */
+void draw_level(int tower_idx, int level) {
+    int y = 6 + level;
+    int center = tower_center[tower_idx];
+
+    if (level <= top[tower_idx]) {
+        int size = towers[tower_idx][top[tower_idx] - level];
+        int width = 2 * size + 3;
+        int left = center - width / 2;
+        int i;
+        set_color(9 + size % 6);
+        for (i = 0; i < width; i++) {
+            goto_xy(left + i, y);
+            printf("=");
+        }
+    } else {
+        goto_xy(center, y);
+        set_color(8);
+        printf("|");
+    }
+}
+
+/* 绘制底座 + 塔名（一塔对应一字母，无重复） */
+void draw_base() {
+    int i, j;
+    int base_y = 6 + disk_total;
+    set_color(7);
+
+    for (i = 0; i < 3; i++) {
+        int center = tower_center[i];
+        int left = center - 10;
+        for (j = 0; j < 21; j++) {
+            goto_xy(left + j, base_y);
+            printf("-");
+        }
+        goto_xy(center - 1, base_y + 1);
+        printf("%c", 'A' + i);
+    }
+}
+
+void redraw_towers() {
+    int level, tower;
+    for (level = 0; level < disk_total; level++) {
+        for (tower = 0; tower < 3; tower++) {
+            draw_level(tower, level);
+        }
+    }
+    set_color(font_color);
+}
+
+void clear_game_area() {
+    int i, j;
+    for (i = 5; i <= disk_total + 15; i++) {
+        for (j = 0; j < 80; j++) {
+            goto_xy(j, i);
+            printf(" ");
+        }
+    }
+}
+
+void show_status(const char *mode, const char *tip) {
+    goto_xy(10, 4);
+    set_color(font_color);
+    printf("模式: %s    圆盘总数: %d    移动步数: %d", mode, disk_total, move_count);
+    goto_xy(10, 5);
+    printf("提示: %s", tip);
+}
+
+/* ==================== 规则与移动 ==================== */
+
+int char_to_tower(char c) {
+    c = toupper(c);
+    if (c == 'A') return 0;
+    if (c == 'B') return 1;
+    if (c == 'C') return 2;
+    return -1;
+}
+
+int is_move_valid(int from, int to) {
+    if (from == to) return 0;
+    if (top[from] == -1) return 0;
+    if (top[to] != -1) {
+        if (towers[from][top[from]] > towers[to][top[to]]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void do_move(int from, int to) {
+    int disk = towers[from][top[from]];
+    top[from]--;
+    top[to]++;
+    towers[to][top[to]] = disk;
+    move_count++;
+}
+
+int check_win() {
+    return top[2] == disk_total - 1;
+}
+
+/* ==================== 【优化】下一步提示（最优解推导） ==================== */
+
+/* 查找指定编号的圆盘所在的塔 */
+int find_disk(int disk) {
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j <= top[i]; j++) {
+            if (towers[i][j] == disk) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+/*
+ * 递归推导：把k个圆盘从src移到dst（借助aux）的下一步最优移动
+ * 返回0：找到有效移动，*from / *to 为塔下标
+ * 返回-1：该阶段已完成
+ */
+int calc_next_move(int k, int src, int aux, int dst, int *from, int *to) {
+    if (k <= 0) return -1;
+    
+    int pos = find_disk(k);
+    
+    /* 第k大的圆盘已到达目标，处理剩下k-1个从aux到dst */
+    if (pos == dst) {
+        return calc_next_move(k - 1, aux, src, dst, from, to);
+    }
+    /* 第k大的圆盘还在起点，先处理k-1个从src到aux */
+    else if (pos == src) {
+        int res = calc_next_move(k - 1, src, dst, aux, from, to);
+        if (res == 0) {
+            return 0; /* k-1个未移完，返回其下一步 */
+        } else {
+            /* k-1个全部移完，下一步移动第k个圆盘 */
+            *from = src;
+            *to = dst;
+            return 0;
+        }
+    }
+    
+    return -1;
+}
+
+/*
+ * 计算当前局面的下一步最优移动
+ * 成功：*hfrom / *hto 返回塔下标；失败：*hfrom = -1
+ */
+void get_hint(int *hfrom, int *hto) {
+    *hfrom = -1;
+    *hto = -1;
+    
+    if (check_win()) return;
+    
+    /* 推导全部圆盘从A塔移到C塔的下一步 */
+    calc_next_move(disk_total, 0, 1, 2, hfrom, hto);
+}
+
+/* ==================== 手动游玩模式 ==================== */
+
+void manual_game() {
+    int n;
+    int from, to;
+    int hf, ht;
+    char tip[120] = "输入源塔 目标塔(如 A C)；输入 H 查看提示；输入 Q 返回菜单";
+
+    system("cls");
+    set_color(font_color);
+    printf("\n\n\t\t请输入圆盘数量(3-%d): ", MAX_DISKS);
+
+    while (1) {
+        int ret = scanf("%d", &n);
+        if (ret == 1 && n >= 3 && n <= MAX_DISKS) {
+            clear_input_buffer();
+            break;
+        }
+        clear_input_buffer();
+        printf("\t\t输入无效，请输入3-%d之间的整数: ", MAX_DISKS);
+    }
+
+    init_towers(n);
+    show_cursor();
+
+    while (1) {
+        clear_game_area();
+        draw_base();
+        redraw_towers();
+        show_status("手动游玩", tip);
+
+        if (check_win()) {
+            goto_xy(20, disk_total + 12);
+            set_color(10);
+            printf("恭喜通关！你用了 %d 步完成汉诺塔。", move_count);
+            set_color(font_color);
+            goto_xy(20, disk_total + 13);
+            printf("按任意键返回主菜单...");
+            getch();
+            return;
+        }
+
+        goto_xy(10, disk_total + 12);
+        printf("请操作: ");
+        
+        char input_line[128];
+        /* 逐行读取输入，彻底避免缓冲区残留问题 */
+        if (fgets(input_line, sizeof(input_line), stdin) == NULL) {
+            continue;
+        }
+        
+        int idx = 0;
+        char c1 = 0, c2 = 0;
+        
+        /* 跳过空白，提取第一个有效字符 */
+        while (input_line[idx] && isspace((unsigned char)input_line[idx])) {
+            idx++;
+        }
+        if (input_line[idx]) {
+            c1 = input_line[idx];
+            idx++;
+            
+            /* 跳过空白，提取第二个有效字符 */
+            while (input_line[idx] && isspace((unsigned char)input_line[idx])) {
+                idx++;
+            }
+            if (input_line[idx]) {
+                c2 = input_line[idx];
+            }
+        }
+        
+        /* 处理单字符指令 */
+        if (toupper((unsigned char)c1) == 'Q') {
+            return;
+        }
+        if (toupper((unsigned char)c1) == 'H') {
+            get_hint(&hf, &ht);
+            if (hf == -1) {
+                strcpy(tip, "当前已通关或无有效提示，请自行尝试");
+            } else {
+                sprintf(tip, "提示：把 %c 塔最上方圆盘移到 %c 塔，然后继续操作",
+                        'A' + hf, 'A' + ht);
+            }
+            continue;
+        }
+        
+        /* 处理双字符移动指令 */
+        if (c1 == 0 || c2 == 0) {
+            strcpy(tip, "格式错误！移动请输入 源塔 目标塔(如 A C)；H 查看提示，Q 返回");
+            continue;
+        }
+        
+        from = char_to_tower(c1);
+        to = char_to_tower(c2);
+        
+        if (from == -1 || to == -1) {
+            strcpy(tip, "输入无效，请输入 A/B/C 中的字母；H 查看提示，Q 返回");
+            continue;
+        }
+        
+        if (!is_move_valid(from, to)) {
+            strcpy(tip, "非法移动！不能将大盘压在小盘上，或源塔为空");
+            continue;
+        }
+        
+        do_move(from, to);
+        strcpy(tip, "移动成功，继续操作；输入 H 查看提示，Q 返回菜单");
+    }
+}
+
+/* ==================== 速度设置 ==================== */
+
+void set_speed_menu() {
+    int choice;
+    system("cls");
+    set_color(font_color);
+    printf("\n\n");
+    printf("\t\t===========================\n");
+    printf("\t\t    移动速度设置\n");
+    printf("\t\t===========================\n");
+    printf("\t\t  1. 慢速 (900ms)\n");
+    printf("\t\t  2. 中速 (500ms, 默认)\n");
+    printf("\t\t  3. 快速 (250ms)\n");
+    printf("\t\t  4. 极速 (100ms)\n");
+    printf("\t\t===========================\n");
+    printf("\t\t请选择速度(1-4): ");
+
+    int ret = scanf("%d", &choice);
+    clear_input_buffer();
+    
+    if (ret != 1) {
+        printf("\n\t\t无效输入，保持当前速度。\n");
+        system("pause");
+        return;
+    }
+
+    switch (choice) {
+        case 1: move_delay = 900; break;
+        case 2: move_delay = 500; break;
+        case 3: move_delay = 250; break;
+        case 4: move_delay = 100;  break;
+        default:
+            printf("\n\t\t无效选择，保持当前速度。\n");
+            system("pause");
+    }
+}
+
+/* ==================== 暂停菜单（自动演示用） ==================== */
+
+void pause_menu() {
+    int choice;
+    int menu_y = disk_total + 12;
+    int i, j;
+
+    show_cursor();
+    set_color(font_color);
+
+    goto_xy(25, menu_y);
+    printf("===== 游戏暂停 ======");
+    goto_xy(25, menu_y + 1);
+    printf("1. 继续游戏");
+    goto_xy(25, menu_y + 2);
+    printf("2. 调整移动速度");
+    goto_xy(25, menu_y + 3);
+    printf("3. 返回主菜单");
+    goto_xy(25, menu_y + 4);
+    printf("请选择: ");
+
+    int ret = scanf("%d", &choice);
+    clear_input_buffer();
+
+    for (i = menu_y; i <= menu_y + 5; i++) {
+        for (j = 0; j < 80; j++) {
+            goto_xy(j, i);
+            printf(" ");
+        }
+    }
+
+    if (ret != 1) {
+        hide_cursor();
+        return;
+    }
+
+    switch (choice) {
+        case 1:
+            break;
+        case 2:
+            set_speed_menu();
+            clear_game_area();
+            draw_base();
+            redraw_towers();
+            show_status("自动演示", "暂停后继续");
+            break;
+        case 3:
+            game_running = 0;
+            break;
+        default:
+            break;
+    }
+
+    hide_cursor();
+}
+
+void delay_with_pause(int ms) {
+    int total = 0;
+    while (total < ms && game_running) {
+        if (_kbhit()) {
+            _getch();
+            pause_menu();
+            if (!game_running) return;
+        }
+        Sleep(10);
+        total += 10;
+    }
+}
+
+/* 自动演示的移动动画 */
+void move_animation(int from, int to) {
+    int disk = towers[from][top[from]];
+    const char *from_name = from == 0 ? "A" : from == 1 ? "B" : "C";
+    const char *to_name   = to   == 0 ? "A" : to   == 1 ? "B" : "C";
+    char tip[50];
+
+    top[from]--;
+    clear_game_area();
+    draw_base();
+    redraw_towers();
+    delay_with_pause(move_delay / 2);
+    if (!game_running) return;
+
+    top[to]++;
+    towers[to][top[to]] = disk;
+    move_count++;
+
+    clear_game_area();
+    draw_base();
+    redraw_towers();
+
+    sprintf(tip, "%s --> %s", from_name, to_name);
+    show_status("自动演示", tip);
+
+    delay_with_pause(move_delay);
+}
+
+/* 汉诺塔递归 */
+void hanoi(int n, int from, int aux, int to) {
+    if (!game_running) return;
+    if (n == 1) {
+        move_animation(from, to);
+        return;
+    }
+    hanoi(n - 1, from, to, aux);
+    if (!game_running) return;
+    move_animation(from, to);
+    if (!game_running) return;
+    hanoi(n - 1, aux, from, to);
+}
+
+/* ==================== 自动演示模式 ==================== */
+
+void start_auto_demo() {
+    int n;
+    int i, j;
+
+    system("cls");
+    set_color(font_color);
+    printf("\n\n\t\t请输入圆盘数量(3-%d): ", MAX_DISKS);
+
+    while (1) {
+        int ret = scanf("%d", &n);
+        if (ret == 1 && n >= 3 && n <= MAX_DISKS) {
+            clear_input_buffer();
+            break;
+        }
+        clear_input_buffer();
+        printf("\t\t输入无效，请输入3-%d之间的整数: ", MAX_DISKS);
+    }
+
+    init_towers(n);
+    hide_cursor();
+    game_running = 1;
+
+    clear_game_area();
+    draw_base();
+    redraw_towers();
+    show_status("自动演示", "准备开始");
+
+    goto_xy(15, disk_total + 12);
+    printf("按任意键开始移动演示（游戏中按任意键可暂停）...");
+    _getch();
+
+    for (i = disk_total + 12; i <= disk_total + 13; i++) {
+        for (j = 0; j < 80; j++) {
+            goto_xy(j, i);
+            printf(" ");
+        }
+    }
+
+    hanoi(n, 0, 1, 2);
+
+    if (!game_running) {
+        show_cursor();
+        return;
+    }
+
+    goto_xy(22, disk_total + 12);
+    set_color(10);
+    printf("完成！所有圆盘已移到C塔。");
+    set_color(font_color);
+
+    goto_xy(22, disk_total + 13);
+    printf("按任意键返回菜单...");
+    _getch();
+    show_cursor();
+}
+
+/* ==================== 主菜单 ==================== */
+
+void show_main_menu() {
+    system("cls");
+    set_color(font_color);
+    printf("\n\n");
+    printf("\t\t===========================\n");
+    printf("\t\t      汉诺塔游戏\n");
+    printf("\t\t===========================\n");
+    printf("\t\t  1. 自动演示模式\n");
+    printf("\t\t  2. 手动游玩模式\n");
+    printf("\t\t  3. 设置字体颜色\n");
+    printf("\t\t  4. 调节移动速度\n");
+    printf("\t\t  5. 退出游戏\n");
+    printf("\t\t===========================\n");
+    printf("\t\t请选择: ");
+}
+
+void set_font_color_menu() {
+    int choice;
+    system("cls");
+    set_color(font_color);
+    printf("\n\n");
+    printf("\t\t===========================\n");
+    printf("\t\t      字体颜色设置\n");
+    printf("\t\t===========================\n");
+    printf("\t\t  1. 红色    2. 绿色\n");
+    printf("\t\t  3. 黄色    4. 蓝色\n");
+    printf("\t\t  5. 紫色    6. 青色\n");
+    printf("\t\t  7. 白色\n");
+    printf("\t\t===========================\n");
+    printf("\t\t请选择: ");
+
+    int ret = scanf("%d", &choice);
+    clear_input_buffer();
+    
+    if (ret != 1) {
+        printf("\n\t\t无效输入，保持白色。\n");
+        system("pause");
+        return;
+    }
+
+    switch (choice) {
+        case 1: font_color = 12; break;
+        case 2: font_color = 10; break;
+        case 3: font_color = 14; break;
+        case 4: font_color = 9;  break;
+        case 5: font_color = 13; break;
+        case 6: font_color = 11; break;
+        case 7: font_color = 15; break;
+        default:
+            printf("\n\t\t无效选择，保持白色。\n");
+            system("pause");
+    }
+}
+
+int main() {
+    int choice;
+    while (1) {
+        show_main_menu();
+        int ret = scanf("%d", &choice);
+        if (ret != 1) {
+            clear_input_buffer();
+            printf("\n\t\t无效选项，请输入数字。\n");
+            Sleep(800);
+            continue;
+        }
+        clear_input_buffer();
+
+        switch (choice) {
+            case 1: start_auto_demo(); break;
+            case 2: manual_game(); break;
+            case 3: set_font_color_menu(); break;
+            case 4: set_speed_menu(); break;
+            case 5:
+                system("cls");
+                set_color(font_color);
+                printf("\n\n\t\t游戏结束，再见！\n");
+                exit(0);
+            default:
+                printf("\n\t\t无效选项，请重新输入。\n");
+                Sleep(800);
+        }
+    }
+    return 0;
+}
+</script>
+
+<script>
+/* ==================== 1. 时钟 ==================== */
+function tickClock(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  const t = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  document.querySelectorAll('[data-clock]').forEach(el => el.textContent = t);
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* ==================== 2. 首页轮播：滚动切换 ==================== */
+const deck = document.getElementById('home');
+const slides = Array.from(document.querySelectorAll('.slide'));
+const navbar = document.getElementById('navbar');
+const ladder = document.querySelector('.ladder');
+const workSec = document.getElementById('work');
+const toTop = document.getElementById('toTop');
+const pfTrack = document.querySelector('.pf-track');
+const projs = Array.from(document.querySelectorAll('.proj'));
+const ladderLinks = Array.from(document.querySelectorAll('.ladder a'));
+const clamp01 = v => Math.min(1, Math.max(0, v));
+
+const badgeState = slides.map(() => ({ ang: 0, op: 0, tAng: 0, tOp: 0 }));
+
+function renderDeck(p){
+  const n = slides.length;
+  const idx = p * (n - 1);
+  const ai = Math.max(0, Math.min(n - 1, Math.round(idx)));
+  slides.forEach((s, k) => {
+    const d = k - idx, ad = Math.abs(d);
+    const active = k === ai;
+    const panel = s.querySelector('.panel');
+    const badge = s.querySelector('.badge-wrap');
+    // 白框只保留当前屏：旧屏整框隐藏，不与新屏文字叠加重影；无模糊、无位移
+    if (panel){
+      panel.style.opacity = active ? 1 : 0;
+      panel.style.filter = 'none';
+      panel.style.transform = 'none';
+    }
+    // 翻转集中在工牌卡牌：相邻屏随滚动角度翻出/翻入，角度与透明度由 rAF 缓动追平
+    if (badge){
+      badgeState[k].tAng = d * 130;
+      badgeState[k].tOp = active ? 1 : (ad < 0.7 ? Math.max(0, 1 - ad / 0.7) : 0);
+    }
+    s.style.opacity = active ? 1 : 0;
+    s.classList.toggle('on', active);
+    s.style.pointerEvents = active ? 'auto' : 'none';
+  });
+}
+
+function tickBadge(){
+  slides.forEach((s, k) => {
+    const st = badgeState[k];
+    const badge = s.querySelector('.badge-wrap');
+    if (!badge) return;
+    st.ang += (st.tAng - st.ang) * 0.16;
+    st.op  += (st.tOp  - st.op)  * 0.16;
+    badge.style.opacity = st.op;
+    badge.style.transform = `perspective(1200px) rotateY(${st.ang}deg)`;
+  });
+  requestAnimationFrame(tickBadge);
+}
+requestAnimationFrame(tickBadge);
+
+function renderPf(){
+  if (!pfTrack) return;
+  const top = pfTrack.getBoundingClientRect().top + window.scrollY;
+  const range = Math.max(1, pfTrack.offsetHeight - window.innerHeight);
+  const p = clamp01((window.scrollY - top) / range);
+  const i = Math.min(projs.length - 1, Math.floor(p * projs.length * .999));
+  projs.forEach((el, k) => el.classList.toggle('on', k === i));
+  ladderLinks.forEach((a, k) => a.classList.toggle('on', k === i));
+}
+
+function onScroll(){
+  const top = deck.getBoundingClientRect().top + window.scrollY;
+  const range = Math.max(1, deck.offsetHeight - window.innerHeight);
+  const p = clamp01((window.scrollY - top) / range);
+  renderDeck(p);
+  const past = window.scrollY > top + range - 40;
+  navbar.classList.toggle('on', past);
+  toTop.classList.toggle('on', window.scrollY > 600);
+  renderPf();
+  if (ladder && workSec){
+    const wTop = workSec.getBoundingClientRect().top + window.scrollY, wBot = wTop + workSec.offsetHeight;
+    const probe = window.scrollY + window.innerHeight * .5;
+    ladder.classList.toggle('show', probe > wTop + 120 && probe < wBot - 80);
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+
+/* ==================== 2.5 图标（线性 SVG） ==================== */
+const ICONS = {
+  '☎':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.1 2 2 0 0 1 2-2.2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.4c.9.3 1.7.5 2.6.6A2 2 0 0 1 22 16.9z"/>',
+  '✉':'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/>',
+  '⌘':'<path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/>',
+  '▶':'<path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/>',
+  '↓':'<path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>',
+  '◎':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/>',
+  '✎':'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  '🏆':'<circle cx="12" cy="8" r="5"/><path d="M8.2 13.9L7 22l5-3 5 3-1.2-8.1"/>',
+  '↑':'<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'
+};
+function svgIcon(d){ return '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+document.querySelectorAll('.soc').forEach(el => {
+  const k = el.textContent.trim();
+  if (ICONS[k]) el.innerHTML = svgIcon(ICONS[k]);
+});
+(function(){ const t = document.getElementById('toTop'); if (t) t.innerHTML = svgIcon(ICONS['↑']); })();
+
+/* ==================== 3. 入场动画 / 技能条 ==================== */
+const io = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: .14, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const barIO = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.width = e.target.dataset.p + '%';
+      barIO.unobserve(e.target);
+    }
+  });
+}, { threshold: .5 });
+document.querySelectorAll('.bar-fill').forEach(el => barIO.observe(el));
+
+/* ==================== 4. 侧边梯级 ==================== */
+ladderLinks.forEach((a, k) => a.addEventListener('click', ev => {
+  ev.preventDefault();
+  if (!pfTrack) return;
+  const top = pfTrack.getBoundingClientRect().top + window.scrollY;
+  const range = pfTrack.offsetHeight - window.innerHeight;
+  window.scrollTo({ top: top + (k / Math.max(1, projs.length)) * range + 40, behavior: 'smooth' });
+}));
+
+/* ==================== 5. 详情弹窗 ==================== */
+const ABOUT_DATA = {
+  edu: { icon:'🎓', title:'教育背景', points:[
+    '学校专业：湛江科技学院 · 计算机科学与技术 · 本科在读（2025 — 2029）',
+    '就读时间：2025.09 — 2029.06',
+    '主修课程：C 程序设计、数据结构、数据库原理、计算机网络、操作系统原理、高等数学、线性代数',
+    '在校表现：大一综测班级第二、专业第十二；C 语言与数据结构课程设计成绩良好，具备扎实的编程基础。'
+  ], tags:['本科在读','C 语言','数据结构','数据库'] },
+  practice: { icon:'💼', title:'实践经历', points:[
+    '课程设计：独立完成数据结构结课设计《汉诺塔游戏程序》，用 C 语言实现递归求解、手动交互、最优解提示与控制台美化。',
+    '学科竞赛：参加数学建模竞赛，负责问题分析、模型建立与代码求解，获省级三等奖。',
+    '职业规划：参加大学生职业规划大赛，完成自我认知梳理、职业目标分析与生涯发展路径设计。'
+  ], tags:['课程设计','数学建模','职业规划大赛','团队协作'] },
+  code: { icon:'💻', title:'编程作品', points:[
+    '《汉诺塔游戏程序》（C 语言）：控制台界面，递归算法求解 2^n - 1 步最优解，含自动演示、手动游玩、下一步提示、速度与字体颜色设置。',
+    '《个人简介网页》（HTML / CSS / JavaScript）：响应式个人主页，含滚动切换首屏、技能进度条、卡片式详情弹窗，以及网页还原的控制台版汉诺塔。'
+  ], tags:['C 语言','递归','HTML/CSS/JS','控制台编程'] },
+  honor: { icon:'🏆', title:'荣誉证书', points:[
+    '奖学金二等奖：学期学业成绩与综合测评均表现优秀。',
+    '数学建模竞赛 · 省级三等奖：团队完成建模、求解与论文撰写并获奖。',
+    '大一综测班级第二（专业第十二）：专业基础课成绩稳定，学习态度扎实。'
+  ], tags:['奖学金二等奖','数模省三','综测前列'] }
+};
+
+const modal = document.getElementById('modal');
+const mIcon = document.getElementById('mIcon');
+const mTitle = document.getElementById('mTitle');
+const mList = document.getElementById('mList');
+const mTags = document.getElementById('mTags');
+
+function openModal(key){
+  const d = ABOUT_DATA[key];
+  if (!d) return;
+  mIcon.textContent = d.icon;
+  mTitle.textContent = d.title;
+  mList.innerHTML = d.points.map(p => `<li>${p}</li>`).join('');
+  mTags.innerHTML = d.tags.map(t => `<span class="mtw">${t}</span>`).join('');
+  modal.classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  modal.classList.remove('on');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('[data-key]').forEach(el => el.addEventListener('click', () => openModal(el.dataset.key)));
+document.getElementById('mClose').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ==================== 6. 复制命令 ==================== */
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const cmd = btn.closest('.cmdrow').querySelector('.cmd').dataset.cmd;
+    try { await navigator.clipboard.writeText(cmd); }
+    catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = cmd; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = '已复制 ✓';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+});
+
+/* ==================== 7. 作品预览：迷你三塔 ==================== */
+(function initMiniBoard(){
+  const box = document.getElementById('miniBoard');
+  if (!box) return;
+  const colors = ['#f87171','#a78bfa','#60a5fa','#34d399','#fbbf24','#fb923c'];
+  const towers = box.querySelectorAll('.mtw');
+  const stacks = [[4,3,2,1],[],[]];
+  stacks.forEach((arr, ti) => {
+    const d = towers[ti].querySelector('.disks');
+    d.innerHTML = arr.map(size =>
+      `<i style="width:${44 + size * 11}%;background:linear-gradient(180deg,${colors[size % 6]},${colors[size % 6]}cc 60%,${colors[size % 6]}99)"></i>`
+    ).join('');
+  });
+})();
+
+/* ==================== 8. 汉诺塔控制台（还原 two.exe） ==================== */
+const CON_COLOR = { 8:'#8a8a8a', 9:'#4aa3ff', 10:'#3ddc64', 11:'#22d3ee', 12:'#ff5c5c', 13:'#c084fc', 14:'#facc15', 15:'#eeeeee' };
+const DISK_COLORS = ['#f87171','#a78bfa','#60a5fa','#34d399','#fbbf24','#fb923c'];
+
+const shell = document.querySelector('.terminal-shell');
+const cwinBody = document.getElementById('cwinBody');
+
+const CW = {
+  active:false, speedFrom:'menu', screen:'menu', mode:'auto', n:4,
+  towers:[[],[],[]], moves:0, fontColor:15, speed:500, input:'', tip:'',
+  selected:-1, sizeErr:false, autoList:[], autoIdx:0, timer:null
+};
+
+const colorOf = c => CON_COLOR[c] || CON_COLOR[15];
+function initTowers(n){
+  CW.towers = [[],[],[]];
+  for (let s = n; s >= 1; s--) CW.towers[0].push(s);
+  CW.n = n; CW.moves = 0; CW.selected = -1;
+}
+initTowers(4);
+
+const diskColor = size => DISK_COLORS[size % 6];
+const diskWidthPct = size => 34 + 62 * (size / CW.n);
+const diskHeight = () => Math.max(5, Math.min(22, Math.round(170 / CW.n)));
+const diskGap = () => (CW.n > 14 ? 0 : 2);
+
+function boardHTML(){
+  const h = diskHeight();
+  const stackH = CW.n * (h + diskGap());
+  const towerH = Math.max(112, Math.min(232, stackH + (CW.n > 8 ? 16 : 26)));
+  let out = `<div class="cw-board" style="--disk-h:${h}px;--disk-gap:${diskGap()}px;--tower-h:${towerH}px;">`;
+  for (let t = 0; t < 3; t++){
+    let disks = '';
+    CW.towers[t].forEach(size => {
+      const c = diskColor(size);
+      disks += `<div class="cw-disk" style="width:${diskWidthPct(size).toFixed(1)}%;height:${h}px;border-radius:${Math.min(999, h / 2 + 6)}px;background:radial-gradient(130% 110% at 50% -10%,rgba(255,255,255,.6),transparent 46%),linear-gradient(180deg,${c} 0%,${c}cc 58%,${c}88 100%);box-shadow:inset 0 ${Math.max(1, Math.round(h/6))}px 0 rgba(255,255,255,.85),inset 0 -${Math.max(1, Math.round(h/5))}px ${Math.max(2, Math.round(h/3))}px rgba(0,0,0,.45),0 0 3px ${c}cc,0 0 12px ${c}55;"></div>`;
+    });
+    out += `<div class="cw-tower" data-t="${t}" style="height:${towerH}px"><div class="cw-disks">${disks}</div><div class="cw-rod" style="height:${Math.min(towerH - 6, stackH + (CW.n > 8 ? 8 : 14))}px"></div><div class="cw-base"></div><span class="cw-name${CW.selected === t ? ' sel' : ''}">${'ABC'[t]}</span></div>`;
+  }
+  return out + '</div>';
+}
+
+const MAIN_MENU = [
+  '===========================',
+  '        汉诺塔游戏',
+  '===========================',
+  '  1. 自动演示模式',
+  '  2. 手动游玩模式',
+  '  3. 设置字体颜色',
+  '  4. 调节移动速度',
+  '  5. 退出游戏',
+  '==========================='
+];
+const COLOR_MENU = [
+  '===========================',
+  '       字体颜色设置',
+  '===========================',
+  '  1. 红色    2. 绿色',
+  '  3. 黄色    4. 蓝色',
+  '  5. 紫色    6. 青色',
+  '  7. 白色',
+  '==========================='
+];
+const SPEED_MENU = [
+  '===========================',
+  '       移动速度设置',
+  '===========================',
+  '  1. 慢速 (900ms)',
+  '  2. 中速 (500ms, 默认)',
+  '  3. 快速 (250ms)',
+  '  4. 极速 (100ms)',
+  '==========================='
+];
+const PAUSE_MENU = [
+  '======= 游戏暂停 =======',
+  '1. 继续游戏',
+  '2. 调整移动速度',
+  '3. 返回主菜单'
+];
+
+const linesHTML = (arr, color) => `<div class="cw-menu">${arr.map(l => `<div class="cw-line cw-center" style="color:${color}">${l}</div>`).join('')}</div>`;
+
+function promptLabel(){
+  switch (CW.screen){
+    case 'menu': case 'color': case 'speed': case 'pause': return '请选择: ';
+    case 'size': return '';
+    case 'manual': return '请操作: ';
+    default: return '';
+  }
+}
+
+function renderCW(){
+  const c = colorOf(CW.fontColor);
+  let html = '';
+  const boardScreens = ['ready','auto','pause','manual','win','autoDone'];
+  if (boardScreens.indexOf(CW.screen) >= 0){
+    const modeName = CW.mode === 'auto' ? '自动演示' : '手动游玩';
+    html += `<div class="cw-status" style="color:${c}">模式: ${modeName}    圆盘总数: ${CW.n}    移动步数: ${CW.moves}</div>`;
+    html += `<div class="cw-tip" style="color:${c}">提示: ${String(CW.tip).replace(/^提示[：:]/, '')}</div>`;
+    html += boardHTML();
+  }
+  if (CW.screen === 'menu') html += linesHTML(MAIN_MENU, c);
+  if (CW.screen === 'color') html += linesHTML(COLOR_MENU, c);
+  if (CW.screen === 'speed') html += linesHTML(SPEED_MENU, c);
+  if (CW.screen === 'pause') html += linesHTML(PAUSE_MENU, c);
+  if (CW.screen === 'size') html += `<div class="cw-line cw-center" style="color:${c}">${CW.sizeErr ? '输入无效，请输入3-64之间的整数: ' : '请输入圆盘数量(3-64): '}</div>`;
+  if (CW.screen === 'exit') html += `<div class="cw-line cw-center" style="color:${c}">游戏结束，再见！</div>`;
+
+  const needInput = ['menu','color','speed','pause','size','manual'].indexOf(CW.screen) >= 0;
+  if (needInput) html += `<div class="cw-input" style="color:${c}">${promptLabel()}<span class="cw-caret">${CW.input}_</span></div>`;
+
+  if (CW.screen === 'menu'){
+    html += `<div class="cw-note">提示：点击窗口后，直接用键盘输入数字 1 ~ 5 选择功能（就像在 Dev-C++ 里运行程序一样）。</div>`;
+  } else if (CW.screen === 'manual'){
+    html += `<div class="cw-note">提示：输入「源塔 目标塔」后按 Enter 提交，例如 <b>A C</b>；输入 H 查看下一步提示，输入 Q 返回主菜单。</div>`;
+  } else if (CW.screen === 'ready' || CW.screen === 'auto'){
+    html += `<div class="cw-note">提示：按任意键${CW.screen === 'ready' ? '开始演示' : '暂停游戏'}。</div>`;
+  } else if (CW.screen === 'pause'){
+    html += `<div class="cw-note">提示：按 1 继续演示，2 调整速度，3 返回主菜单。</div>`;
+  } else if (CW.screen === 'speed'){
+    html += CW.speedFrom === 'pause'
+      ? `<div class="cw-note">提示：选 1 ~ 4 调整速度，<b>选完自动继续演示</b>。</div>`
+      : `<div class="cw-note">提示：选 1 ~ 4 调整演示速度，随后返回主菜单。</div>`;
+  } else if (CW.screen === 'win' || CW.screen === 'autoDone'){
+    html += `<div class="cw-note">提示：按任意键返回主菜单。</div>`;
+  } else if (CW.screen === 'exit'){
+    html += `<div class="cw-note">提示：按任意键返回主菜单。</div>`;
+  }
+  cwinBody.innerHTML = html;
+}
+
+/* —— 汉诺塔算法 —— */
+function canMove(from, to){
+  if (from === to) return false;
+  if (!CW.towers[from].length) return false;
+  const a = CW.towers[from][CW.towers[from].length - 1];
+  const b = CW.towers[to][CW.towers[to].length - 1];
+  if (CW.towers[to].length && a > b) return false;
+  return true;
+}
+function doMove(from, to){ CW.towers[to].push(CW.towers[from].pop()); CW.moves++; }
+const isWin = () => CW.towers[2].length === CW.n;
+
+function genMoves(n, from, aux, to, list){
+  if (n === 1){ list.push([from, to]); return; }
+  genMoves(n - 1, from, to, aux, list);
+  list.push([from, to]);
+  genMoves(n - 1, aux, from, to, list);
+}
+function findDisk(disk){
+  for (let i = 0; i < 3; i++) if (CW.towers[i].indexOf(disk) >= 0) return i;
+  return -1;
+}
+function calcNext(k, target, a, b){
+  if (k <= 0) return null;
+  const pos = findDisk(k);
+  if (pos === target) return calcNext(k - 1, target, a, b);
+  const aux = (pos === a) ? b : a;
+  const r = calcNext(k - 1, aux, pos, target);
+  if (r) return r;
+  return [pos, target];
+}
+
+/* —— 自动演示 —— */
+function startAuto(){
+  CW.autoList = [];
+  genMoves(CW.n, 0, 1, 2, CW.autoList);
+  CW.autoIdx = 0;
+  CW.screen = 'auto';
+  CW.tip = '正在演示最优移动序列...';
+  if (CW.timer) clearInterval(CW.timer);
+  CW.timer = setInterval(stepAuto, CW.speed);
+  renderCW();
+}
+function stepAuto(){
+  if (!CW.active || CW.screen !== 'auto'){ if (CW.timer){ clearInterval(CW.timer); CW.timer = null; } return; }
+  if (CW.autoIdx >= CW.autoList.length){
+    clearInterval(CW.timer); CW.timer = null;
+    CW.screen = 'autoDone';
+    CW.tip = '完成！所有圆盘已移到 C 塔。';
+    renderCW(); return;
+  }
+  const mv = CW.autoList[CW.autoIdx++];
+  doMove(mv[0], mv[1]);
+  CW.tip = `${'ABC'[mv[0]]} --> ${'ABC'[mv[1]]}`;
+  renderCW();
+}
+function stopAutoTimer(){ if (CW.timer){ clearInterval(CW.timer); CW.timer = null; } }
+function startAutoResume(){
+  if (CW.timer) clearInterval(CW.timer);
+  CW.tip = '正在演示最优移动序列...';
+  CW.timer = setInterval(stepAuto, CW.speed);
+  renderCW();
+}
+
+function backToMenu(){
+  stopAutoTimer();
+  CW.screen = 'menu'; CW.input = ''; CW.tip = ''; CW.selected = -1;
+  renderCW();
+}
+
+function handleChoiceDigit(d){
+  const n = parseInt(d, 10);
+  if (CW.screen === 'menu'){
+    if (n === 1 || n === 2){
+      CW.mode = n === 1 ? 'auto' : 'manual';
+      CW.screen = 'size'; CW.input = ''; CW.sizeErr = false;
+    } else if (n === 3){ CW.screen = 'color'; CW.input = ''; }
+    else if (n === 4){ CW.screen = 'speed'; CW.speedFrom = 'menu'; CW.input = ''; }
+    else if (n === 5){ CW.screen = 'exit'; CW.input = ''; }
+  } else if (CW.screen === 'color'){
+    const map = { 1:12, 2:10, 3:14, 4:9, 5:13, 6:11, 7:15 };
+    if (map[n]){ CW.fontColor = map[n]; backToMenu(); return; }
+  } else if (CW.screen === 'speed'){
+    const map = { 1:900, 2:500, 3:250, 4:100 };
+    if (map[n]){
+      CW.speed = map[n];
+      if (CW.speedFrom === 'pause'){ CW.speedFrom = 'menu'; CW.screen = 'auto'; startAutoResume(); return; }
+      backToMenu(); return;
+    }
+  } else if (CW.screen === 'pause'){
+    if (n === 1){ CW.screen = 'auto'; renderCW(); startAutoResume(); }
+    else if (n === 2){ CW.screen = 'speed'; CW.speedFrom = 'pause'; CW.input = ''; CW.tip = '调整速度后将继续演示'; }
+    else if (n === 3){ backToMenu(); return; }
+  }
+  renderCW();
+}
+
+function submitInput(){
+  const raw = CW.input;
+  CW.input = '';
+  if (CW.screen === 'size'){
+    const v = parseInt(raw, 10);
+    if (!(v >= 3 && v <= 64)){ CW.sizeErr = true; renderCW(); return; }
+    CW.sizeErr = false;
+    initTowers(v);
+    if (CW.mode === 'auto'){ CW.screen = 'ready'; CW.tip = '准备开始'; }
+    else { CW.screen = 'manual'; CW.tip = '输入源塔 目标塔(如 A C)；输入 H 查看提示；输入 Q 返回菜单'; }
+    renderCW(); return;
+  }
+  if (CW.screen === 'manual'){
+    const s = raw.trim().toUpperCase();
+    if (s === 'Q'){ backToMenu(); return; }
+    if (s === 'H'){
+      const r = calcNext(CW.n, 2, 0, 1);
+      CW.tip = r ? `提示：把 ${'ABC'[r[0]]} 塔最上方圆盘移到 ${'ABC'[r[1]]} 塔，然后继续操作`
+                 : '当前所有圆盘都已在 C 塔，无需再移动';
+      renderCW(); return;
+    }
+    let parts = s.split(/\s+/).filter(Boolean);
+    if (parts.length === 1 && /^[ABC]{2}$/.test(parts[0])) parts = [parts[0][0], parts[0][1]];
+    if (parts.length < 2){ CW.tip = '格式错误！移动请输入 源塔 目标塔(如 A C)；H 查看提示，Q 返回'; renderCW(); return; }
+    const from = 'ABC'.indexOf(parts[0]);
+    const to = 'ABC'.indexOf(parts[1]);
+    if (from < 0 || to < 0){ CW.tip = '输入无效，请输入 A/B/C 中的字母；H 查看提示，Q 返回'; renderCW(); return; }
+    if (!canMove(from, to)){ CW.tip = '非法移动！不能将大盘压在小盘上，或源塔为空'; renderCW(); return; }
+    doMove(from, to);
+    CW.selected = -1;
+    if (isWin()){ CW.screen = 'win'; CW.tip = `恭喜通关！你用了 ${CW.moves} 步完成汉诺塔。`; }
+    else { CW.tip = '移动成功，继续操作；输入 H 查看提示，Q 返回菜单'; }
+    renderCW(); return;
+  }
+  renderCW();
+}
+
+function anyKeyAction(){
+  if (CW.screen === 'ready'){ CW.screen = 'auto'; startAuto(); return; }
+  if (CW.screen === 'auto'){ stopAutoTimer(); CW.screen = 'pause'; renderCW(); return; }
+  if (CW.screen === 'pause' || CW.screen === 'win' || CW.screen === 'autoDone' || CW.screen === 'exit'){ backToMenu(); return; }
+}
+
+document.addEventListener('keydown', e => {
+  if (!CW.active) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  const k = e.key;
+  if (k === 'Tab') return;
+  if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'PageUp' || k === 'PageDown'){
+    e.preventDefault();
+  }
+  if (k === 'Enter'){
+    e.preventDefault();
+    if (['menu','color','speed','pause','size','manual'].indexOf(CW.screen) >= 0){ if (CW.input) submitInput(); }
+    else anyKeyAction();
+    return;
+  }
+  if (k === 'Backspace'){ e.preventDefault(); CW.input = CW.input.slice(0, -1); renderCW(); return; }
+  if (k === 'Escape'){ CW.active = false; backToMenu(); return; }
+  if (k.length !== 1) return;
+  if (['menu','color','speed','pause'].indexOf(CW.screen) >= 0){
+    if (/^[1-9]$/.test(k)){ CW.input = ''; handleChoiceDigit(k); }
+    return;
+  }
+  if (['ready','auto','win','autoDone','exit'].indexOf(CW.screen) >= 0){ anyKeyAction(); return; }
+  if (CW.screen === 'manual' && /^[hHqQ]$/.test(k)){ CW.input = k; submitInput(); return; }
+  if (/[a-zA-Z0-9\s]/.test(k)){ CW.input += k; renderCW(); }
+});
+
+cwinBody.addEventListener('click', e => {
+  const t = e.target.closest('.cw-tower');
+  if (!t || CW.screen !== 'manual') return;
+  const idx = parseInt(t.dataset.t, 10);
+  CW.selected = CW.selected === idx ? -1 : idx;
+  renderCW();
+});
+
+shell.addEventListener('click', () => { CW.active = true; try { cwinBody.focus(); } catch (err) {} });
+document.addEventListener('click', e => { if (!shell.contains(e.target)) CW.active = false; });
+
+document.getElementById('cwRestart').addEventListener('click', ev => {
+  ev.stopPropagation();
+  CW.active = true; CW.fontColor = 15; CW.speed = 500; initTowers(CW.n);
+  backToMenu();
+});
+
+renderCW();
+
+/* ==================== 9. 源码面板与下载 ==================== */
+const rawSrc = document.getElementById('c-source').textContent.trim();
+document.getElementById('cCode').textContent = rawSrc;
+
+function downloadSrc(){
+  if (!rawSrc) return;
+  const blob = new Blob([rawSrc + '\n'], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'two.c';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+document.getElementById('dlSrcTop').addEventListener('click', ev => { ev.stopPropagation(); downloadSrc(); });
+
+/* ==================== 10. 留言 → 邮件 ==================== */
+const msgTa = document.querySelector('textarea.cinput');
+if (msgTa){
+  const fit = () => { msgTa.style.height = 'auto'; msgTa.style.height = Math.max(44, msgTa.scrollHeight) + 'px'; };
+  msgTa.addEventListener('input', fit); fit();
+}
+document.getElementById('mailForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const name = (f.name.value || '').trim();
+  const mail = (f.email.value || '').trim();
+  const msg = (f.msg.value || '').trim();
+  const subject = encodeURIComponent(`来自个人主页的留言${name ? ' · ' + name : ''}`);
+  const body = encodeURIComponent(`姓名：${name || '（未填写）'}\n邮箱：${mail || '（未填写）'}\n\n${msg || ''}\n\n—— 发送自 CJR 个人主页`);
+  window.location.href = `mailto:1775939807@qq.com?subject=${subject}&body=${body}`;
+});
+
+/* ==================== 11. 回到顶部 ==================== */
+toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
